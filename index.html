@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>航跡</title>
-<meta name="claude:search" content="受験生が毎晩5分、自分の勉強をふり返り、明日の最初の一歩を決めるための記録アプリ。1画面に1つの問いで5行書くと、書いた夜が1本の線（航跡）になって伸びる。減らない通算、週2つの予備日、わかったこと帳、つまずきの解決、週のふり返り、目標、バックアップがある。見た目は濃紺の表紙と海図のような方眼、罫線の帳面。別の呼び名は、5分ログブック、受験ジャーナル、5行日記、勉強のふり返りノート。">
+<meta name="claude:search" content="受験生のための毎晩5分の記録アプリ。紙の手帳のページを1枚撮って、書いた日を選ぶか、手書きの文字を読み取ると記録され、書いた夜が1本の線（航跡）になって伸びる。1画面に1つの問いで打って書くこともできる。減らない通算、週2つの予備日、わかったこと帳、ノートの写し、週のふり返り、目標、バックアップがある。見た目は濃紺の表紙と海図のような方眼、罫線の帳面。別の呼び名は、5分ログブック、受験ジャーナル、5行日記、勉強のふり返りノート。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no, date=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,6 +32,7 @@
   --rule-strong: #14233B;
   --signal: #CF481A;      /* 主ボタン・今日の印・線の先端・日付印・タイマーの線だけ */
   --on-signal: #FFFFFF;
+  --signal-dot: #C44215;   /* 小さな点は、白い面でも沈まないよう少し濃く */
   --scrim: rgba(20, 35, 59, .45);
 
   /* 表紙の色 */
@@ -76,6 +77,7 @@
     --rule-strong: #DDE4EC;
     --signal: #F0703A;
     --on-signal: #0D1520;
+    --signal-dot: #F0703A;
     --scrim: rgba(0, 0, 0, .6);
     --c-kon: #1A2E4B;
     --c-sumi: #2A2C31;
@@ -93,6 +95,7 @@
   --rule-strong: #DDE4EC;
   --signal: #F0703A;
   --on-signal: #0D1520;
+  --signal-dot: #F0703A;
   --scrim: rgba(0, 0, 0, .6);
   --c-kon: #1A2E4B;
   --c-sumi: #2A2C31;
@@ -375,7 +378,7 @@ button, input, textarea { font: inherit; color: inherit; }
   -webkit-appearance: none;
   appearance: none;
 }
-textarea::placeholder, input::placeholder { color: var(--ink-2); opacity: .8; }
+textarea::placeholder, input::placeholder { color: var(--ink-2); opacity: .9; }
 
 .row-read { padding: 4px 16px 12px; white-space: pre-wrap; }
 .row-read.is-empty { color: var(--ink-2); }
@@ -480,6 +483,72 @@ textarea::placeholder, input::placeholder { color: var(--ink-2); opacity: .8; }
   .weekline .seven { grid-template-columns: repeat(7, minmax(0, 1fr)); margin-left: 0; }
   .weekline-text { text-align: center; }
   .home-main { margin-top: 16px; }
+}
+
+/* ==============================================================
+   7-2. 紙のノート（えらぶ・撮る・確かめる・写し）
+   ============================================================== */
+.ways { display: grid; gap: 16px; margin-top: 24px; }
+.way { flex-direction: column; gap: 4px; min-height: 104px; }
+.way-name { font-family: var(--mincho); font-weight: 700; font-size: var(--t-l); }
+.way-sub { font-size: var(--t-s); font-weight: 400; }
+.home-sub { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 32px; margin-top: 8px; }
+.plan { margin-top: 24px; padding-left: 16px; border-left: 2px solid var(--rule-strong); }
+.plan-text { white-space: pre-wrap; }
+
+.thumb { display: block; padding: 0; border: 1px solid var(--rule); border-radius: 0; background: var(--sheet); cursor: pointer; }
+.thumb img { display: block; width: auto; max-width: 100%; height: 96px; }
+.paper-photo { margin-top: 8px; }
+.paper-wait { margin-top: 24px; }
+.paper-say { margin-top: 24px; font-family: var(--mincho); font-weight: 600; font-size: var(--t-l); line-height: 1.6; }
+.paper-wait .paper-say { margin-top: 0; }
+.paper-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.paper-head .paper-photo { flex: none; margin-top: 0; }
+.paper-head .thumb img { height: 72px; }
+.copy { display: grid; grid-template-columns: 152px minmax(0, 1fr); }
+.copy + .copy { border-top: 1px solid var(--rule); }
+.copy-head { display: flex; align-items: flex-start; gap: 8px; padding: 10px 0 0 16px; border-right: 1px solid var(--rule); font-size: var(--t-s); }
+.copy-kind { display: inline-flex; align-items: center; gap: 6px; width: 44px; }
+.copy-head .mono { white-space: nowrap; }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--signal-dot); }
+#view details + details { border-top: 0; }
+#paper-fresh + details { margin-top: 16px; }
+.copies + #paper-foot { margin-top: 0; }
+#paper-foot .btn-wide { margin-top: 0; }
+
+.pick-days { margin: 16px 0 4px; }
+.pick-days .chip { min-width: 104px; min-height: 48px; font-family: var(--mono); }
+.cals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px 32px; margin-top: 8px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-dow { font-size: var(--t-xs); text-align: center; color: var(--ink-2); }
+.cal-day { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--sheet); font-size: var(--t-s); line-height: 1.3; cursor: pointer; touch-action: manipulation; }
+.cal-day[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.cal-day:disabled { border-color: transparent; background: none; color: var(--ink-2); cursor: default; }
+.cal-day .mark svg { width: 10px; height: 10px; }
+
+.month { margin-top: 32px; }
+.month-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--rule-strong); }
+.month-memo { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.copied { display: grid; grid-template-columns: 80px minmax(0, 1fr); padding: 4px 0; }
+.copied .mono { font-size: var(--t-s); line-height: 2; color: var(--ink-2); }
+
+.photo-box { width: calc(100% - 32px); max-width: 1100px; padding: 16px; }
+.photo-scroll { overflow: auto; max-height: 72vh; max-height: 72dvh; -webkit-overflow-scrolling: touch; }
+.photo-scroll img { display: block; width: 100%; min-width: 960px; }
+
+.reader-hand { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 24px; }
+.reader-hand .field { flex: 1 1 240px; max-width: 400px; }
+.veiled { -webkit-text-security: disc; text-security: disc; }
+#reader { scroll-margin-top: 80px; }
+#ask-text { white-space: pre-line; }
+.rite-record .rite-added { font-family: var(--gothic); font-weight: 400; font-size: var(--t-s); color: var(--on-cover-2); }
+
+@media (max-width: 599px) {
+  .copy { grid-template-columns: minmax(0, 1fr); }
+  .copy-head { padding: 8px 12px 0; border-right: 0; }
+  .copy .grow > textarea, .copy .grow::after { min-height: 40px; padding-top: 2px; padding-bottom: 8px; }
+  .home-sub { gap: 0 24px; }
+  .pages { gap: 20px; }
 }
 
 /* ==============================================================
@@ -735,6 +804,17 @@ dialog .actions { justify-content: flex-end; }
   </div>
 </dialog>
 
+<dialog id="photo" class="photo-box" aria-label="ノートの写真">
+  <div class="photo-scroll"><img id="photo-img" alt="ノートの写真"></div>
+  <div class="actions"><button type="button" class="btn" id="photo-close">閉じる</button></div>
+</dialog>
+
+<!-- カメラと写真の一覧を開くための入れ物。画面には出さない -->
+<div class="sr" aria-hidden="true">
+  <input type="file" id="shoot-camera" accept="image/*" capture="environment" tabindex="-1">
+  <input type="file" id="shoot-album" accept="image/*" tabindex="-1">
+</div>
+
 <script>
 "use strict";
 
@@ -793,26 +873,35 @@ function isDateStr(s) {
 }
 
 /* ==============================================================
-   B. データの形（version 2）と、version 1 からの引き継ぎ
+   B. データの形（version 3）と、version 1・2 からの引き継ぎ
    ============================================================== */
 const DAY_KEYS = ["l1", "l2", "l3", "l4", "l5"];
 const WEEK_KEYS = ["change", "move", "why", "after", "now"];
 const GOAL_KEYS = ["wish", "best", "obstacle", "plan"];
 const COVERS = ["kon", "sumi", "midori", "enji"];
 const THEMES = ["auto", "light", "dark"];
+const WAYS = ["paper", "type"];                // 書き方：紙のノートを撮る／この端末で打つ
 
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const str = (v) => (typeof v === "string" ? v : "");
 const isoOrNull = (v) => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v : null);
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-/* l4Draft は「小さくして今夜の一歩に入れる」で預かった文。書いた行には数えない */
-const newEntry = () => ({ l1: "", l2: "", l3: "", l4: "", l5: "", done: false, step: null, l3SolvedAt: null, l4Draft: "", savedAt: null });
+/* l4Draft は「小さくして今夜の一歩に入れる」で預かった文。書いた行には数えない。
+   paper は紙のノートの写し、photoOnly は「写真のまま」記録した日。
+   paperRaw は、写しを手で直したときの、直す前の読み取り（次に同じ読み取りが来ても、直した文を守るため） */
+const newEntry = () => ({
+  l1: "", l2: "", l3: "", l4: "", l5: "", done: false, step: null, l3SolvedAt: null, l4Draft: "", savedAt: null,
+  paper: "", paperAt: null, paperRaw: "", photoOnly: false,
+});
 const newWeek = () => ({ change: "", move: "", why: "", after: "", now: "", savedAt: null });
-const newProfile = () => ({ name: "", cover: "kon", theme: "auto", cue: "", sound: false, showCountdown: false, setupDone: false });
+/* way は、まだえらんでいない間だけ null */
+const newProfile = () => ({ way: null, name: "", cover: "kon", theme: "auto", cue: "", sound: false, showCountdown: false, setupDone: false });
 const newState = () => ({
-  version: 2,
+  version: 3,
   entries: {},
+  plans: {},                                   // これからの予定 { "YYYY-MM-DD": 文字 }
+  monthMemos: {},                              // マスの外のメモ { "YYYY-MM": 文字 }
   weeks: {},
   goal: { wish: "", best: "", obstacle: "", plan: "", savedAt: null },
   purpose: { text: "", savedAt: null, askedAt: null },
@@ -822,7 +911,7 @@ const newState = () => ({
 });
 
 /* このアプリのデータと言えるか */
-const looksValid = (raw) => isObj(raw) && (raw.version === 1 || raw.version === 2) && isObj(raw.entries);
+const looksValid = (raw) => isObj(raw) && [1, 2, 3].includes(raw.version) && isObj(raw.entries);
 
 /* 読み込んだものを決まった形にそろえる（欠けや型違いで画面が壊れないように） */
 function normalize(raw) {
@@ -836,7 +925,17 @@ function normalize(raw) {
     n.l3SolvedAt = isoOrNull(e.l3SolvedAt);
     n.l4Draft = str(e.l4Draft);
     n.savedAt = isoOrNull(e.savedAt);
+    n.paper = str(e.paper);
+    n.paperAt = isoOrNull(e.paperAt);
+    n.paperRaw = str(e.paperRaw);
+    n.photoOnly = e.photoOnly === true;
     s.entries[date] = n;
+  }
+  for (const [date, text] of Object.entries(isObj(raw.plans) ? raw.plans : {})) {
+    if (isDateStr(date) && str(text).trim()) s.plans[date] = text;
+  }
+  for (const [month, text] of Object.entries(isObj(raw.monthMemos) ? raw.monthMemos : {})) {
+    if (isDateStr(`${month}-01`) && str(text).trim()) s.monthMemos[month] = text;
   }
   for (const [key, w] of Object.entries(isObj(raw.weeks) ? raw.weeks : {})) {
     if (!/^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(key) || !isObj(w)) continue;
@@ -861,6 +960,7 @@ function normalize(raw) {
   if (isObj(raw.profile)) {
     const p = raw.profile;
     s.profile = {
+      way: WAYS.includes(p.way) ? p.way : null,
       name: str(p.name),
       cover: COVERS.includes(p.cover) ? p.cover : "kon",
       theme: THEMES.includes(p.theme) ? p.theme : "auto",
@@ -872,6 +972,8 @@ function normalize(raw) {
   } else if (recordedList(s.entries).length > 0) {
     s.profile.setupDone = true;                // 第1版から使っている人には、最初の設定を出さない
   }
+  /* 書き方が無いのに使ってきた人は、今までどおり「打つ」 */
+  if (!s.profile.way && (s.profile.setupDone || recordedList(s.entries).length > 0)) s.profile.way = "type";
   s.lastBackupAt = isoOrNull(raw.lastBackupAt);
   return s;
 }
@@ -881,9 +983,12 @@ function normalize(raw) {
    ============================================================== */
 const NOTHING = "今日はなし";                  // ③の札。つまずきの一覧には数えない
 
-const filled = (e, key) => Boolean(e) && e[key].trim() !== "";
-/* その夜は "full"（5行）か "line"（1行でも書いた）か null（記録なし） */
+const filled = (e, key) => Boolean(e) && str(e[key]).trim() !== "";
+const typedAny = (e) => DAY_KEYS.some((k) => filled(e, k));
+const onPaper = (e) => Boolean(e) && (filled(e, "paper") || e.photoOnly === true);
+/* その夜は "full"（5行、または紙に書いた）か "line"（1行でも打った）か null（記録なし） */
 function nightKind(e) {
+  if (onPaper(e)) return "full";
   const n = DAY_KEYS.filter((k) => filled(e, k)).length;
   return n === 0 ? null : n === DAY_KEYS.length ? "full" : "line";
 }
@@ -909,6 +1014,9 @@ function milestoneText(n) {
   const prev = MILESTONES.filter((m) => m <= n).at(-1) ?? 0;
   return n - prev > (next - prev) / 2 ? `次の節目まで あと${next - n}夜` : `次の節目 ${next}夜`;
 }
+
+/* 通算が before から total になったとき、着いた（通りこした）節目。無ければ null */
+const reachedMilestone = (before, total) => MILESTONES.filter((m) => m > before && m <= total).at(-1) ?? null;
 
 /* つまずきとして数えるか */
 const hasTrip = (e) => filled(e, "l3") && e.l3.trim() !== NOTHING;
@@ -948,6 +1056,175 @@ function trackModel(entries, today, maxSpan = 56) {
   model.tip = end ? { x: end.x1, y: end.y1 } : { x: Math.max(0, last), y: 0 };
   model.tipIsRecord = Boolean(end) && end.kind !== "gap";
   return model;
+}
+/* ==============================================================
+   D-2. ノートの読み取り：送る形と、答えの読み方
+   ============================================================== */
+/* 読み取りのスイッチ。false にすると、読み取りの画面も説明も出さず、写真も鍵もどこへも送らない */
+const READER_ON = true;
+/* 使う型。上から順に試す。直すときはここだけ */
+const READER_MODELS = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+const READER_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
+const READER_ONE_MS = 45 * 1000;               // 1回の打ち切り
+const READER_ALL_MS = 100 * 1000;              // 全部あわせて
+
+const READER_PROMPT = `これは日本の受験生が使っている紙の手帳の写真です。手書きの文字を書き起こしてください。
+
+決まり：
+- 月間カレンダーのページなら、各マスに印刷された日付の数字を手がかりに、そのマスに手書きされた文字を、日付ごとに書き起こす。
+- 印刷された文字（曜日、日付の数字、月名、小さなカレンダー、罫線）は書き起こさない。裏のページから透けて見える文字も書き起こさない。
+- 書いてあるとおりに写す。直さない。足さない。要約しない。読めない字は「□」にする。
+- マスの中の改行は「／」でつなぐ。
+- 手書きのないマスは出さない。
+- 左端のメモ欄や下の余白など、マスの外の手書きは memo に入れる。
+- 年と月は、ページに印刷された表示から読む。読めなければ null。
+- カレンダーではないページなら、days は空にして、手書きの全文を memo に入れる。
+
+次の形の JSON だけを返す：
+{"year": 数字かnull, "month": 数字かnull, "days": [{"day": 数字, "text": "文字"}], "memo": "文字"}`;
+
+const readerBody = (base64) => ({
+  contents: [{ parts: [{ inline_data: { mime_type: "image/jpeg", data: base64 } }, { text: READER_PROMPT }] }],
+  generationConfig: { responseMimeType: "application/json" },
+});
+
+/* 鍵の形は決めつけない。空白がなく20文字以上（通信のヘッダーに入らない全角などは除く） */
+const cleanKey = (text) => str(text).trim();
+const looksLikeKey = (key) => /^[\x21-\x7e]{20,}$/.test(key);
+
+/* 鍵が原因の断りか。400 は写真など別の理由でも返るので、本文で見分ける */
+const isKeyTrouble = (status, text) => status === 401 || status === 403
+  || (status === 400 && /API_KEY_INVALID|API key not valid/i.test(text));
+
+/* 型を順に試す。send(型) は { status, text } を返す。時間切れは status: "timeout"。
+   うまくいけば答えの文字、だめなら kind を持つ Error（key / limit / timeout / unread） */
+const readerError = (kind) => Object.assign(new Error(kind), { kind });
+async function tryModels(models, send) {
+  const fails = [];
+  for (const model of models) {
+    const { status, text = "" } = await send(model);
+    if (status === 200) return text;
+    if (isKeyTrouble(status, text)) throw readerError("key");
+    if (status === 400) throw readerError("unread");           // 送り方の問題。ほかの型でも同じなので止める
+    fails.push(status);
+  }
+  const real = fails.filter((x) => x !== 404);                 // 404 は「その型が無い」だけなので、理由には数えない
+  if (real.length > 0 && real.every((x) => x === 429)) throw readerError("limit");
+  throw readerError(real.includes("timeout") ? "timeout" : "unread");
+}
+
+/* 返ってきた全体から、答えの文字を取り出す */
+function answerText(text) {
+  try {
+    const parts = JSON.parse(text).candidates[0].content.parts;
+    return parts.map((p) => str(p.text)).join("");
+  } catch {
+    return "";
+  }
+}
+
+const CELL_MAX = 400;
+const MEMO_MAX = 4000;
+const cut = (text, max) => { const c = [...text]; return c.length > max ? c.slice(0, max).join("") : text; };
+const wholeIn = (v, min, max) => {
+  const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
+};
+/* 答えの文字を { year, month, days: [{ day, text }], memo } にそろえる。形が合わなければ null */
+function parseReading(text) {
+  const from = text.indexOf("{");
+  const to = text.lastIndexOf("}");
+  if (from === -1 || to < from) return null;
+  let raw = null;
+  try { raw = JSON.parse(text.slice(from, to + 1)); } catch { return null; }
+  if (!isObj(raw)) return null;
+  const memo = cut(str(raw.memo).trim(), MEMO_MAX);
+  if (!Array.isArray(raw.days) && !memo) return null;
+
+  const byDay = new Map();
+  for (const x of Array.isArray(raw.days) ? raw.days : []) {
+    const day = isObj(x) ? wholeIn(x.day, 1, 31) : null;
+    const cell = isObj(x) ? str(x.text).trim().replace(/\s*\n\s*/g, "／") : "";
+    if (day === null || !cell) continue;
+    byDay.set(day, byDay.has(day) ? `${byDay.get(day)}／${cell}` : cell);
+  }
+  const days = [...byDay].sort((a, b) => a[0] - b[0]).map(([day, cell]) => ({ day, text: cut(cell, CELL_MAX) }));
+  return { year: wholeIn(raw.year, 1, 9999), month: wholeIn(raw.month, 1, 12), days, memo };
+}
+
+/* ==============================================================
+   D-3. 写しの取り込み
+   ============================================================== */
+const monthOf = (dateStr) => dateStr.slice(0, 7);
+const monthBefore = (month) => monthOf(addDays(`${month}-01`, -1));
+
+/* 何月のページか。month は "YYYY-MM"、sure は今月か先月だと読めたとき */
+function pageMonth({ year, month }, today) {
+  const now = monthOf(today);
+  if (month === null) return { month: now, read: null, sure: false };
+  const nowYear = Number(now.slice(0, 4));
+  let y = year;
+  /* 年が無い（またはありえない）とき：今日より先にならない、いちばん近い年 */
+  if (y === null || Math.abs(y - nowYear) > 1) y = month > Number(now.slice(5)) ? nowYear - 1 : nowYear;
+  const read = `${y}-${pad2(month)}`;
+  return { month: read, read, sure: read === now || read === monthBefore(now) };
+}
+
+const sameText = (a, b) => a.replace(/\s+/g, "") === b.replace(/\s+/g, "");
+/* 1日ぶんの行。kind は new（まだ記録にない）／ changed（前の写しと違う）／ same ／ plan（今日より先） */
+function dayRow(data, date, read, today) {
+  if (date > today) return { date, kind: "plan", text: read, raw: read };
+  const e = data.entries[date];
+  if (!filled(e, "paper")) return { date, kind: "new", text: read, raw: read };
+  const same = sameText(read, e.paper) || sameText(read, e.paperRaw);
+  return { date, kind: same ? "same" : "changed", text: same ? e.paper : read, raw: read };
+}
+/* 読み取った日を、その月の行にする。前に写した予定も、消したり直したりできるように並べる */
+function calendarRows(data, days, month, today) {
+  const rows = days.map(({ day, text }) => ({ date: `${month}-${pad2(day)}`, text }))
+    .filter(({ date }) => isDateStr(date))
+    .map(({ date, text }) => dayRow(data, date, text, today));
+  for (const [date, text] of Object.entries(data.plans)) {
+    if (monthOf(date) === month && date > today && !rows.some((x) => x.date === date)) rows.push({ date, kind: "plan", text, raw: text });
+  }
+  return rows.sort((a, b) => a.date.localeCompare(b.date));
+}
+/* カレンダーではないページ：全文をその日の1行に。先に写した文があれば、消さずに後ろへ足す */
+function freeRow(data, text, day) {
+  const old = str(data.entries[day]?.paper);
+  if (!old.trim()) return { date: day, kind: "new", text, raw: text };
+  const tight = (x) => x.replace(/\s+/g, "");
+  if (tight(old).includes(tight(text))) return { date: day, kind: "same", text: old, raw: old };
+  return { date: day, kind: "changed", text: `${old}\n${text}`, raw: `${old}\n${text}` };
+}
+
+const storedText = (data, row) => str(row.kind === "plan" ? data.plans[row.date] : data.entries[row.date]?.paper);
+/* 記録すると何かが変わる行か（手で直した分も入る） */
+const rowChanges = (data, row) => row.text.trim() !== storedText(data, row).trim();
+
+/* 行を記録に入れる。増えた夜の数を返す。打った l1〜l5 には触らない */
+function commitRows(data, rows, at) {
+  const before = recordedList(data.entries).length;
+  for (const row of rows) {
+    const text = row.text.trim();
+    if (row.kind === "plan") {
+      if (text) data.plans[row.date] = text;
+      else delete data.plans[row.date];
+      continue;
+    }
+    if (!text) {
+      const e = data.entries[row.date];
+      if (e) Object.assign(e, { paper: "", paperAt: null, paperRaw: "" });
+      continue;
+    }
+    const e = (data.entries[row.date] ??= newEntry());
+    const changed = e.paper !== text;
+    if (row.raw !== text) e.paperRaw = row.raw;
+    else if (changed) e.paperRaw = "";
+    if (changed) { e.paper = text; e.paperAt = at; }
+    delete data.plans[row.date];
+  }
+  return recordedList(data.entries).length - before;
 }
 /* pure:end */
 
@@ -1051,6 +1328,83 @@ function saveSoon() {
   saveTimer = setTimeout(saveNow, 300);
 }
 const flushSave = () => { if (saveTimer) saveNow(); };
+
+/* ---- 読み取りの鍵。記録（state）やバックアップとは別の名前で、この端末にだけ置く ---- */
+const READER_STORE = "koseki-reader-v1";
+let readerInMemory = null;                       // 保存できない画面でだけ使う
+function loadReader() {
+  let raw = readerInMemory;
+  try { raw = JSON.parse(localStorage.getItem(READER_STORE)) ?? raw; } catch { /* 読めないときは無いものとして扱う */ }
+  return isObj(raw) && str(raw.key) ? { key: raw.key, agreedAt: isoOrNull(raw.agreedAt) } : null;
+}
+function saveReader(reader) {
+  readerInMemory = null;
+  try {
+    if (reader) localStorage.setItem(READER_STORE, JSON.stringify(reader));
+    else localStorage.removeItem(READER_STORE);
+  } catch {
+    readerInMemory = reader;
+  }
+}
+/* 鍵があり、知らせに同意しているときだけ読み取れる */
+const canRead = () => READER_ON && Boolean(loadReader()?.agreedAt);
+
+/* ---- ノートの写真。IndexedDB に、月ごとに最新の1枚と、最後に撮った1枚（"last"） ---- */
+function openPages() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open("koseki-pages", 1);
+    request.onupgradeneeded = () => request.result.createObjectStore("pages", { keyPath: "month" });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = request.onblocked = () => reject(request.error);
+  });
+}
+async function withPages(mode, work) {
+  const db = await openPages();
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction("pages", mode);
+      const request = work(tx.objectStore("pages"));
+      tx.oncomplete = () => resolve(request.result);
+      tx.onerror = tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+/* 残せたら true。使えない環境では黙って false */
+const photoMonths = new Set();                   // 写真が残っている月
+async function putPage(month, blob, day) {
+  try {
+    const bytes = await blob.arrayBuffer();
+    await withPages("readwrite", (store) => store.put({ month, day, bytes, at: nowISO() }));
+    if (month !== "last") photoMonths.add(month);
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function findPhotoMonths() {
+  try {
+    for (const key of await withPages("readonly", (store) => store.getAllKeys())) if (key !== "last") photoMonths.add(key);
+  } catch { /* 使えない環境では、写真なしで進む */ }
+}
+async function clearPages() {
+  try {
+    await withPages("readwrite", (store) => store.clear());
+    photoMonths.clear();
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function getPage(month) {
+  try {
+    const page = await withPages("readonly", (store) => store.get(month));
+    return page ? { day: page.day, blob: new Blob([page.bytes], { type: "image/jpeg" }) } : null;
+  } catch {
+    return null;
+  }
+}
 
 /* ---- 記録を読む小さな関数 ---- */
 const entryOf = (day) => state.entries[day] ?? newEntry();
@@ -1173,7 +1527,7 @@ function sevenMarks(key) {
     const kind = nightKind(state.entries[d]);
     return h("li", null,
       h("span", { class: "cell" },
-        kind === "full" ? mark("fill", "5行") : kind === "line" ? mark("ring", "1行から4行")
+        kind === "full" ? mark("fill", onPaper(state.entries[d]) ? "紙のノート" : "5行") : kind === "line" ? mark("ring", "1行から4行")
           : reserve.includes(d) ? "予備" : mark("none", "記録なし")),
       h("span", { class: "dow" + (d === t ? " is-today" : "") }, dowJa(d)));
   }));
@@ -1192,15 +1546,22 @@ function homeHint(id) {
   return !fromIcon && h("p", { class: "note after", id },
     "Safariの共有ボタンから「ホーム画面に追加」をして、そのアイコンから開くと、記録が消えにくくなります。");
 }
-const PROMISE = "記録はこのiPadの中だけ。家族にも、作った人にも送られません。";
+/* iPad の Safari は Mac を名のるので、指で触れるかで見分ける */
+const DEVICE = /iPhone/.test(navigator.userAgent) ? "このiPhone"
+  : /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? "このiPad"
+    : "この端末";
+const promiseText = () => (canRead()
+  ? `記録は${DEVICE}の中。ノートの写真だけ、読み取るときに Google のAIへ送られます。家族や作った人には送られません。`
+  : `記録は${DEVICE}の中だけ。家族にも、作った人にも送られません。`);
 
 /* ページ内の確認ダイアログ。はい→true */
-function ask(text, yesLabel) {
+function ask(text, yesLabel, noLabel = "やめる") {
   const box = document.getElementById("ask");
   const yes = document.getElementById("ask-yes");
   const no = document.getElementById("ask-no");
   document.getElementById("ask-text").textContent = text;
   yes.textContent = yesLabel;
+  no.textContent = noLabel;
   return new Promise((resolve) => {
     let answer = false;
     yes.onclick = () => { answer = true; box.close(); };
@@ -1373,17 +1734,20 @@ const ui = {
   opened: false,          // 線の最後の1区間を描く動きは、開いたときの1回だけ
   stepReply: null,        // 昨日の一歩への返事 { day, value, moved }
   q: { day: null, at: 0, touched: {} },                        // 問いの位置と、下書きに手を入れたか
-  notes: { page: "learned", held: new Set(), all: false, open: null, editing: false },
+  paper: null,            // 撮ったノートの流れ（下の L-2）
+  homeFlash: "",          // ホームに1回だけ出す知らせ
+  readerFlash: "",        // 「ノートの読み取り」の欄に1回だけ出す知らせ
+  notes: { page: null, held: new Set(), all: false, open: null, editing: false },
   week: null,             // 見ている過去の週。null は今週
   dataFlash: "",
 };
 
 /* まだ1件もない人（または最初の1行を書いている途中の人）か */
 function isFirstTime() {
-  if (state.profile.setupDone || ui.leftFirst) return false;
+  if (state.profile.setupDone || state.profile.way === "paper" || ui.leftFirst) return false;
   const t = today();
   const e = entryOf(t);
-  return recordedDates().every((d) => d === t) && !e.done && !DAY_KEYS.slice(1).some((k) => filled(e, k));
+  return recordedDates().every((d) => d === t) && !e.done && !onPaper(e) && !DAY_KEYS.slice(1).some((k) => filled(e, k));
 }
 
 function viewHome() {
@@ -1395,7 +1759,10 @@ function viewHome() {
   const prev = lastBefore(t);
   const { profile } = state;
 
-  const label = e.done ? "今夜の記録を見る・直す" : nightKind(e) ? "続きから書く" : "今夜のデブリーフィングを始める";
+  const label = e.done ? "今夜の記録を見る・直す" : typedAny(e) ? "続きから書く" : "今夜のデブリーフィングを始める";
+  const byPaper = profile.way === "paper";
+  const flash = ui.homeFlash;
+  ui.homeFlash = "";
   return [
     h("h1", { class: "sr" }, "ホーム"),
     !nightKind(e) && prev && daysBetween(prev, t) >= 3 && welcomeBack(prev),
@@ -1407,15 +1774,23 @@ function viewHome() {
         ? h("div", { class: "face-head" },
             h("p", { class: "face-total" }, "通算", h("span", { class: "mono", id: "total" }, String(total)), "夜"),
             h("p", { class: "face-sub", id: "milestone" }, milestoneText(total)))
-        : h("div", { class: "face-head" }, h("p", { class: "face-sub", id: "milestone" }, "最初の1行で、ここから線が始まります。")),
+        : h("div", { class: "face-head" }, h("p", { class: "face-sub", id: "milestone" }, byPaper ? "最初の1枚で、ここから線が始まります。" : "最初の1行で、ここから線が始まります。")),
       profile.name.trim() && h("p", { class: "face-name", id: "face-name" }, profile.name)),
 
     h("div", { class: "weekline" },
       sevenMarks(isoWeekKey(t)),
       h("p", { class: "weekline-text", id: "week-line" }, "今週 ", mono(wk.dates.length), "夜・予備日 あと", mono(wk.reserveLeft))),
 
+    flash && h("p", { class: "band", id: "home-flash", role: "status" }, flash),
+    byPaper && planToday(t),
     h("div", { class: "home-main" },
-      button("btn btn-wide" + (e.done ? "" : " btn-main"), label, () => go("debrief"), { id: "home-main" }),
+      byPaper
+        ? [button("btn btn-wide btn-main", "ノートを撮る", () => openShoot("camera"), { id: "shoot" }),
+            h("div", { class: "home-sub" },
+              button("btn-text", "写真から選ぶ", () => openShoot("album"), { id: "pick" }),
+              button("btn-text", "打って書く", () => go("debrief"), { id: "home-write" }))]
+        : [button("btn btn-wide" + (e.done ? "" : " btn-main"), label, () => go("debrief"), { id: "home-main" }),
+            h("div", { class: "home-sub" }, button("btn-text", "ノートを撮る", () => openShoot("camera"), { id: "shoot" }))],
       profile.cue.trim() && h("p", { class: "note", id: "home-cue" }, `いつ書く：${profile.cue.trim()}`)),
 
     h("div", { class: "home-foot" },
@@ -1423,6 +1798,14 @@ function viewHome() {
       purposeLink(t),
       homeHint("home-hint")),
   ];
+}
+
+/* ノートに先に書いてあった、今日の予定。文字だけ */
+function planToday(t) {
+  const text = str(state.plans[t]).trim();
+  return text && h("section", { class: "plan", id: "plan" },
+    h("p", { class: "step-label" }, "今日の予定（ノートより）"),
+    h("p", { class: "plan-text", id: "plan-text" }, text));
 }
 
 /* 3日以上あいたとき。日数は言わない */
@@ -1477,7 +1860,7 @@ function stepSection(prev, t) {
           button("btn btn-compact", "小さくして今夜の一歩に入れる", () => {
             putDraft(t, state.entries[prev].l4.trim());
             ui.stepReply.moved = true;
-            redraw("home-main");
+            redraw(state.profile.way === "paper" ? "shoot" : "home-main");
           }, { id: "step-move" }))));
 }
 function stepDoneText(prev, t) {
@@ -1509,7 +1892,7 @@ function countdownLine(t) {
 /* 目的：最初の設定のあとと、書いて（たずねて）から30日以上たったときだけ */
 function purposeLink(t) {
   const { text, savedAt, askedAt } = state.purpose;
-  if (!state.profile.setupDone) return null;
+  if (!state.profile.setupDone || recordedDates().length === 0) return null;
   const last = [savedAt, askedAt].filter(Boolean).sort().at(-1);
   if (last && daysBetween(logicalDate(new Date(last)), t) < 30) return null;
   return h("a", {
@@ -1618,8 +2001,9 @@ function keepShown(day, key, value) {
   if (value.trim() !== "" || filled(entryOf(day), key)) writeEntry(day, key, value);
 }
 function finishAll(day, lastValue) {
-  const onlyDraft = !nightKind(entryOf(day)) && !ui.q.touched.l5;
-  if (onlyDraft || (!nightKind(entryOf(day)) && lastValue.trim() === "")) {
+  const typed = typedAny(entryOf(day));
+  const onlyDraft = !typed && !ui.q.touched.l5;
+  if (onlyDraft || (!typed && lastValue.trim() === "")) {
     ui.q.at = 0;
     render();
     document.getElementById("q-message").textContent = "まだ何も書いていません。1行だけでも記録になります。";
@@ -1643,9 +2027,13 @@ function finish(day) {
   e.savedAt = nowISO();
   timerReset();
   saveNow();
-  if (state.profile.sound) playKey(lessMotion() ? 0 : .8);
   ui.q.day = null;
-  ui.scene = { name: "rite", day, total, first: !state.profile.setupDone && total === 1 };
+  showRite({ day, total, added: onPaper(e) ? 0 : 1, first: !state.profile.setupDone && total === 1 });
+}
+/* 締めの画面へ。added は今回増えた夜の数 */
+function showRite({ day, total, added, first = false }) {
+  if (state.profile.sound) playKey(lessMotion() ? 0 : .8);
+  ui.scene = { name: "rite", day, total, added, first };
   try { history.replaceState(null, "", "#home"); } catch { /* 使えない所では住所はそのまま */ }
   render();
   document.getElementById("rite-next").focus({ preventScroll: true });
@@ -1670,16 +2058,18 @@ function viewTonight(day) {
    L. 閉じる儀式と、最初の1回
    ============================================================== */
 function viewRite() {
-  const { day, total, first } = ui.scene;
+  const { day, total, added, first } = ui.scene;
   const e = entryOf(day);
-  const quote = first ? "" : milestoneQuote(total);
+  const quote = first ? "" : milestoneQuote(total, added);
   return [h("section", { class: "rite", id: "rite" },
     h("div", { class: "face" }, h("div", { id: "rite-track" })),
     h("div", { class: "rite-record", role: "status" },
       dateStamp(day),
-      h("p", { id: "rite-record" },
-        h("span", { class: "phrase" }, "記録した。"), h("span", { class: "phrase" }, "通算", mono(total), "夜。"),
-        first && h("span", { class: "phrase" }, "節目の", mono(7), "夜まで、1つ進んだ。"))),
+      h("div", null,
+        h("p", { id: "rite-record" },
+          h("span", { class: "phrase" }, "記録した。"), h("span", { class: "phrase" }, "通算", mono(total), "夜。"),
+          first && h("span", { class: "phrase" }, "節目の", mono(7), "夜まで、1つ進んだ。")),
+        added >= 2 && h("p", { class: "rite-added", id: "rite-added" }, "今回 ＋", mono(added), "夜"))),
     filled(e, "l4") && h("div", { class: "rite-next" },
       h("p", { class: "rite-label" }, "明日の一歩"),
       h("p", { class: "rite-step", id: "rite-step" }, e.l4.trim())),
@@ -1715,13 +2105,16 @@ function factText(day) {
   if (wk.step.all > 0) return `今週の一歩 ${wk.step.all}のうち${wk.step.done}。`;
   return `今週の記録が${wk.dates.length}夜。`;        // 通算はすぐ上に出ているので、ここは今週の数にする
 }
-/* 節目の夜だけ：最初の夜に書いた1行 */
-function milestoneQuote(total) {
-  if (!MILESTONES.includes(total)) return "";
-  const first = state.entries[recordedDates()[0]];
-  const text = DAY_KEYS.map((k) => first[k].trim()).find(Boolean);
-  return `${total}夜。最初の夜の1行：『${text.split("\n")[0]}』`;
+/* 節目に着いた夜だけ：最初の夜に書いた1行（写真だけの夜には、引ける文が無い） */
+function milestoneQuote(total, added) {
+  const reached = reachedMilestone(total - added, total);
+  if (!reached) return "";
+  const text = firstText(state.entries[recordedDates()[0]]);
+  return `${reached}夜。${text ? `最初の夜の1行：『${text.split("\n")[0]}』` : ""}`;
 }
+/* その夜を表す1文：打った行の最初のもの、無ければノートの写し */
+const firstText = (e) => [...DAY_KEYS, "paper"].map((k) => e[k].trim()).find(Boolean) ?? "";
+const PHOTO_ONLY = "写真のまま記録";
 
 /* 小さな打鍵のような音。タップの中で始める */
 function playKey(delay) {
@@ -1746,6 +2139,31 @@ function playKey(delay) {
   } catch { /* 音が出せない端末では、何もしない */ }
 }
 
+/* はじめて開いたとき：書き方をえらぶだけの画面 */
+function setWay(way) {
+  state.profile.way = way;
+  if (way === "paper") state.profile.setupDone = true;          // 紙の人は、最初の設定をはさまずに撮り始める
+  saveNow();
+}
+function viewChoose() {
+  const pick = (way) => () => {
+    setWay(way);
+    render();
+    (document.getElementById("first-l1") ?? document.getElementById("view")).focus({ preventScroll: true });
+  };
+  const choice = (cls, way, name, sub) => button(`btn btn-wide way ${cls}`,
+    [h("span", { class: "way-name" }, name), h("span", { class: "way-sub" }, sub)], pick(way), { id: `way-${way}` });
+  return [
+    h("h1", null, "どちらで書く？"),
+    h("div", { class: "ways" },
+      choice("btn-main", "paper", "紙のノートに書く", "撮って記録する"),
+      choice("", "type", "この端末で打つ", "5つの問いに答える")),
+    h("p", { class: "note after" }, "あとから「設定」で変えられます。"),
+    h("p", { class: "note", id: "choose-promise" }, promiseText()),
+    homeHint("choose-hint"),
+  ];
+}
+
 /* 最初の1行。説明の画面は作らず、ここから始まる */
 function viewFirst() {
   const day = today();
@@ -1768,7 +2186,7 @@ function viewSetup() {
     h("h1", null, "自分の物にする"),
     h("p", { class: "note" }, "どれも飛ばせます。あとから「設定」で変えられます。"),
     h("div", { class: "after" }, nameSetting(), coverSetting(), cueSetting()),
-    h("p", { class: "after" }, "記録はこのiPadの中だけ。家族にも送られません。"),
+    h("p", { class: "after" }, promiseText()),
     h("div", { class: "actions" }, button("btn btn-main btn-wide", "ホームへ", () => {
       state.profile.setupDone = true;
       saveNow();
@@ -1778,13 +2196,481 @@ function viewSetup() {
 }
 
 /* ==============================================================
+   L-2. 紙のノートを撮る：撮る → 1画面で確かめる → 記録
+   ui.paper = {
+     stage: "prep" | "reading" | "pick"（どの日の分？） | "result" | "error"（試すときの失敗）,
+     day（撮ったときの記録上の日付）, freeDay（日付の無いページを入れる日）,
+     blob, url（下ごしらえした写真）, kept（端末に残せたか）, trial（試すだけ）,
+     picked（選んだ日）, calOpen（カレンダーを開いているか）, swapped（写真だけ替えたか）,
+     stop（読み取りの中止）, wantRead（鍵を入れたら、この写真をすぐ読む）,
+     reading, month, read, sure, free, edits, rows, memo, hasMemo（結果）, error（うまくいかなかった理由）
+   }
+   ============================================================== */
+const PHOTO_MAX = 2400;
+const SHOOT_INPUTS = { camera: "shoot-camera", album: "shoot-album" };
+let shootTrial = false;
+
+/* カメラか写真の一覧を開く。タップの中で呼ぶ */
+function openShoot(from, trial = false) {
+  shootTrial = trial;
+  document.getElementById(SHOOT_INPUTS[from]).click();
+}
+function listenShoot() {
+  for (const id of Object.values(SHOOT_INPUTS)) {
+    const input = document.getElementById(id);
+    input.addEventListener("change", () => {
+      const file = input.files[0];
+      input.value = "";                                        // 同じ写真をもう一度えらべるように
+      if (file) takePhoto(file, shootTrial);
+    });
+  }
+}
+
+/* いまの流れを終える（読み取り中なら中止） */
+function dropPaper() {
+  const p = ui.paper;
+  if (!p) return;
+  ui.paper = null;
+  p.stop?.abort();
+  clearInterval(p.ticker);
+  if (p.url) URL.revokeObjectURL(p.url);
+}
+function beginPaper(first) {
+  dropPaper();
+  const p = ui.paper = { stage: "prep", day: today(), freeDay: today(), kept: false, trial: false, wantRead: false, picked: null, calOpen: false, swapped: false, ...first };
+  if (location.hash === "#paper") { ui.scene = null; render(); } else go("paper");
+  return p;
+}
+/* 流れの途中で画面が変わっていなければ、描きなおす */
+function setStage(p, stage, more = {}) {
+  if (ui.paper !== p) return;
+  clearInterval(p.ticker);
+  Object.assign(p, more, { stage });
+  if (currentView() !== "paper") return;
+  render();
+  document.getElementById("view").focus({ preventScroll: true });
+}
+
+/* 写真を残すのを待つのは1.5秒まで */
+const waitShort = (work) => Promise.race([work, new Promise((done) => setTimeout(done, 1500, false))]);
+
+async function takePhoto(file, trial) {
+  const p = beginPaper({ trial });
+  try {
+    p.blob = await shrinkPhoto(file);
+  } catch {
+    failPaper(p, "image");
+    return;
+  }
+  if (ui.paper !== p) return;
+  p.url = URL.createObjectURL(p.blob);
+  /* 端末に残す。残せなくても、待たせずに先へ進む */
+  p.kept = await waitShort(putPage("last", p.blob, p.day));
+  if (ui.paper !== p) return;
+  if (canRead()) startReading(p);
+  else startPick(p);
+}
+/* うまくいかなかったとき：理由を1文そえて「どの日の分？」へ。試しのときは記録の口を出さない */
+function failPaper(p, error) {
+  if (p.trial) setStage(p, "error", { error });
+  else startPick(p, error);
+}
+/* 前に撮った写真を、もう一度読み取る */
+async function readLastPhoto() {
+  const page = await getPage("last");
+  if (!page) return false;
+  const p = beginPaper({ blob: page.blob, url: URL.createObjectURL(page.blob), kept: true, freeDay: isDateStr(page.day) ? page.day : today() });
+  startReading(p);
+  return true;
+}
+
+/* 向きを正しくして、長い辺を 2400px 以内の JPEG にする */
+async function shrinkPhoto(file) {
+  const picture = await openPicture(file);
+  const w = picture.naturalWidth ?? picture.width;
+  const ht = picture.naturalHeight ?? picture.height;
+  if (!w || !ht) throw new Error("empty picture");
+  const scale = Math.min(1, PHOTO_MAX / Math.max(w, ht));
+  const canvas = h("canvas", { width: Math.round(w * scale), height: Math.round(ht * scale) });
+  canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+  picture.close?.();
+  const blob = await new Promise((done) => canvas.toBlob(done, "image/jpeg", .85));
+  canvas.width = canvas.height = 0;                            // iPad で絵の記憶を早く返す
+  if (!blob) throw new Error("no jpeg");
+  return blob;
+}
+async function openPicture(file) {
+  try {
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = h("img", { src: url });
+      await img.decode();
+      return img;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+}
+const toBase64 = (blob) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(",") + 1));
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(blob);
+});
+
+/* 写真を送って、答えの文字をもらう。このアプリが外へ送るのは、ここだけ。
+   鍵はヘッダーに入れ、住所（URL）にも画面にも出さない */
+async function askReader(blob, key, stop) {
+  if (!READER_ON) throw readerError("off");
+  const body = JSON.stringify(readerBody(await toBase64(blob)));
+  const endAt = Date.now() + READER_ALL_MS;
+  return tryModels(READER_MODELS, async (model) => {
+    const left = endAt - Date.now();
+    if (left <= 0) return { status: "timeout" };
+    const one = new AbortController();
+    const abort = () => one.abort();
+    let late = false;
+    const alarm = setTimeout(() => { late = true; abort(); }, Math.min(READER_ONE_MS, left));
+    stop.addEventListener("abort", abort);
+    try {
+      if (stop.aborted) throw readerError("stopped");
+      const response = await fetch(`${READER_URL}${model}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+        body,
+        signal: one.signal,
+      });
+      return { status: response.status, text: await response.text() };
+    } catch {
+      if (late) return { status: "timeout" };
+      throw readerError(stop.aborted ? "stopped" : "offline");
+    } finally {
+      clearTimeout(alarm);
+      stop.removeEventListener("abort", abort);
+    }
+  });
+}
+
+async function startReading(p) {
+  if (!canRead()) { setStage(p, "pick"); return; }             // スイッチが切れている・同意がないときは、決して送らない
+  const reader = loadReader();
+  p.stop = new AbortController();
+  const stop = p.stop.signal;
+  setStage(p, "reading", { wantRead: false, error: null });
+  const from = Date.now();
+  p.ticker = setInterval(() => {
+    const el = document.getElementById("reading-sec");
+    if (el) el.textContent = String(Math.floor((Date.now() - from) / 1000));
+  }, 500);
+  try {
+    const reading = parseReading(answerText(await askReader(p.blob, reader.key, stop)));
+    if (stop.aborted) return;
+    if (!reading) throw readerError("unread");
+    setStage(p, "result", resultOf(p, reading));
+  } catch (error) {
+    if (stop.aborted) return;
+    failPaper(p, error.kind ?? "unread");
+  }
+}
+
+/* 読み取りの答えを、確かめる画面の形にする */
+function resultOf(p, reading) {
+  const free = reading.days.length === 0 && reading.memo !== "";
+  const result = { reading, free, edits: new Map(), memo: reading.memo, hasMemo: !free && reading.memo !== "", ...pageMonth(reading, p.day) };
+  if (free) result.rows = [freeRow(state, reading.memo, p.freeDay)];
+  else result.rows = calendarRows(state, reading.days, result.month, p.day);
+  return result;
+}
+/* 何月のページかをえらび直す。手で直した文字は、同じ日のまま持っていく */
+function setPageMonth(p, month) {
+  p.month = month;
+  p.rows = calendarRows(state, p.reading.days, month, p.day);
+  for (const row of p.rows) row.text = p.edits.get(row.date.slice(8)) ?? row.text;
+}
+
+const paperChanges = (p) => {
+  const rows = p.rows.filter((x) => rowChanges(state, x));
+  return {
+    days: rows.filter((x) => x.kind !== "plan").length,
+    plans: rows.filter((x) => x.kind === "plan").length,
+    /* 書き直しではなく、実際に文字が入る（直る）日があるか。空にしただけなら締めの演出は出さない */
+    written: rows.some((x) => x.kind !== "plan" && x.text.trim() !== ""),
+    memo: p.hasMemo && p.memo.trim() !== str(state.monthMemos[p.month]).trim(),
+  };
+};
+function commitPaper(p, at) {
+  const added = commitRows(state, p.rows, at);
+  if (p.hasMemo) {
+    if (p.memo.trim()) state.monthMemos[p.month] = p.memo.trim();
+    else delete state.monthMemos[p.month];
+  }
+  return added;
+}
+/* 締めたら、流れを片づけて次の画面へ */
+function closePaper(p, added) {
+  saveNow();
+  const { day } = p;
+  dropPaper();
+  showRite({ day, total: recordedDates().length, added });
+}
+
+/* 「記録する」 */
+function savePaper(p) {
+  const change = paperChanges(p);
+  const added = commitPaper(p, nowISO());
+  putPage(p.free ? monthOf(p.freeDay) : p.month, p.blob, p.day);
+  if (change.written) { closePaper(p, added); return; }
+  /* 予定やメモだけのとき：夜は増えていないので、締めの演出は出さない */
+  saveNow();
+  dropPaper();
+  ui.homeFlash = change.plans ? `予定を${change.plans}件 写しました。` : change.memo ? "メモを写しました。" : "写しを直しました。";
+  go("home");
+}
+/* 「今日を記録する」：写真のまま、今日の1夜にする */
+function savePhotoOnly(p) {
+  const before = recordedDates().length;
+  const at = nowISO();
+  if (p.stage === "result") commitPaper(p, at);
+  const e = (state.entries[p.day] ??= newEntry());
+  e.photoOnly = true;
+  e.savedAt = at;
+  if (p.blob) putPage(p.stage === "result" && !p.free ? p.month : monthOf(p.day), p.blob, p.day);
+  closePaper(p, recordedDates().length - before);
+}
+
+/* ---- 画面 #paper ---- */
+const PAPER_ERRORS = {
+  offline: ["つながりませんでした。", true],
+  timeout: ["読み取りに時間がかかりすぎました。", true],
+  limit: ["今日は読み取りの回数の上限に達したようです。", true],
+  key: ["読み取りの鍵が合っていないようです。設定で貼り直せます。", false],
+  unread: ["うまく読み取れませんでした。", true],
+  image: ["写真を開けませんでした。", false],
+};
+const retakeButton = (p) => button("btn-text", "もう一度撮る", () => openShoot("camera", p.trial), { id: "paper-retake" });
+const todayButton = (p) => button("btn btn-main btn-wide", "今日を記録する", () => savePhotoOnly(p), { id: "paper-today" });
+const trialEnd = () => button("btn btn-main btn-wide", "設定へ戻る", () => goReader(), { id: "trial-end" });
+const paperPhoto = (p) => p.url && h("div", { class: "paper-photo" }, photoButton(p.url, "撮った写真を大きく見る"));
+
+function viewPaper() {
+  const p = ui.paper;
+  return { prep: paperReading, reading: paperReading, pick: paperPick, result: paperResult, error: paperError }[p.stage](p);
+}
+
+function paperReading(p) {
+  return [
+    h("h1", { class: "sr" }, "撮ったノート"),
+    paperPhoto(p),
+    h("div", { class: "paper-wait" },
+      h("p", { class: "paper-say", id: "paper-reading", role: "status" }, p.stage === "prep" ? "写真を整えています" : "読み取っています"),
+      p.stage === "reading" && h("p", { class: "note" }, h("span", { class: "mono", id: "reading-sec" }, "0"), "秒　つながり具合で、1分より長くかかることもあります。")),
+    h("div", { class: "actions" }, button("btn", "やめる", () => {
+      if (p.trial) { goReader(); return; }
+      if (!p.blob) { go("home"); return; }
+      p.stop?.abort();
+      startPick(p);
+    }, { id: "paper-stop" })),
+  ];
+}
+
+/* ---- どの日の分？ 写真のまま記録する日を選ぶ ---- */
+const RECENT_DAYS = 7;                           // 札に出すのは、今日とその前の6日
+const isRecorded = (d) => Boolean(nightKind(state.entries[d]));
+const dayLabel = (d) => `${dotsShort(d)} ${dowJa(d)}`;
+/* 札に出す日：近い7日のうち記録のない日と、カレンダーで選んだ日。新しい順 */
+function chipDays(p) {
+  const recent = Array.from({ length: RECENT_DAYS }, (_, i) => addDays(p.day, -i)).filter((d) => !isRecorded(d));
+  return [...new Set([...recent, ...p.picked])].sort().reverse();
+}
+function startPick(p, error = null) {
+  if (ui.paper !== p) return;
+  p.picked = new Set(isRecorded(p.day) ? [] : [p.day]);
+  if (chipDays(p).length === 0) swapPhoto(p).then(() => setStage(p, "pick", { error }));
+  else setStage(p, "pick", { error });
+}
+/* 夜は増やさず、今月の写真だけを新しいものにする */
+async function swapPhoto(p) {
+  p.swapped = Boolean(p.blob) && await waitShort(putPage(monthOf(p.day), p.blob, p.day));
+}
+/* 「記録する」：選んだ日を、写真のまま1夜ずつにする */
+function savePicked(p) {
+  const before = recordedDates().length;
+  const at = nowISO();
+  const days = [...p.picked].filter((d) => d <= p.day && !isRecorded(d)).sort();
+  if (days.length === 0) return;
+  for (const d of days) Object.assign(state.entries[d] ??= newEntry(), { photoOnly: true, savedAt: at });
+  if (p.blob) putPage(monthOf(days.at(-1)), p.blob, p.day);
+  closePaper(p, recordedDates().length - before);
+}
+
+function paperPick(p) {
+  for (const d of p.picked) if (isRecorded(d)) p.picked.delete(d);      // 別の画面で先に記録された日
+  const days = chipDays(p);
+  const recorded = isRecorded(p.day);
+  const toggle = (d, id) => {
+    if (!p.picked.delete(d)) p.picked.add(d);
+    render({ keepScroll: true, focus: id });
+    if (document.activeElement === document.body) document.getElementById("pick-more").focus({ preventScroll: true });
+  };
+  const n = p.picked.size;
+  const nothingLeft = days.length === 0;
+  const [errorText, keepsPhoto] = p.error ? PAPER_ERRORS[p.error] : [];
+  return [
+    paperPhoto(p),
+    p.error && h("p", { class: "paper-say", id: "paper-error", role: "alert" }, errorText, keepsPhoto && p.kept && "写真は残してあります。"),
+    h("h1", { class: "after" }, "どの日の分？"),
+    h("p", { class: "note", id: "pick-note", role: "status" },
+      nothingLeft ? ["今日は記録してあります。", p.swapped && "写真を新しいものに替えました。"]
+        : recorded ? "書いた日を選びます。今日は記録してあります。" : "書いた日を選びます。今日は選んであります。"),
+    !nothingLeft && h("div", { class: "chips pick-days", role: "group", "aria-label": "どの日の分？" }, days.map((d) =>
+      button("chip", dayLabel(d), () => toggle(d, `pick-${d}`), { id: `pick-${d}`, "aria-pressed": String(p.picked.has(d)) }))),
+    button("btn-text", p.calOpen ? "カレンダーを閉じる" : "ほかの日を選ぶ", () => {
+      p.calOpen = !p.calOpen;
+      render({ keepScroll: true, focus: "pick-more" });
+    }, { id: "pick-more", "aria-expanded": String(p.calOpen) }),
+    p.calOpen && h("div", { class: "cals", id: "pick-cal" }, [monthOf(p.day), monthBefore(monthOf(p.day))].map((m) => calendar(p, m, toggle))),
+    h("div", { class: "actions" }, nothingLeft
+      ? button("btn btn-main btn-wide", "ホームへ", () => { dropPaper(); go("home"); }, { id: "pick-home" })
+      : button("btn btn-main btn-wide", n > 1 ? `${n}日分を記録する` : "記録する", () => savePicked(p), { id: "pick-save", disabled: n === 0 })),
+    h("div", { class: "home-sub" },
+      recorded && !nothingLeft && p.blob && button("btn-text", "写真だけ新しくする", async () => {
+        await swapPhoto(p);
+        if (ui.paper !== p) return;
+        ui.homeFlash = p.swapped ? "写真を新しいものに替えました。" : "写真を残せませんでした。";
+        dropPaper();
+        go("home");
+      }, { id: "pick-swap" }),
+      READER_ON && pickReader(p),
+      retakeButton(p),
+      button("btn-text", "打って書く", () => go("debrief"), { id: "paper-type" })),
+  ];
+}
+/* 読み取りが使えるときだけ足す、小さなボタン */
+function pickReader(p) {
+  if (!p.blob) return null;
+  return canRead()
+    ? [p.error === "key" && button("btn-text", "鍵を貼り直す", () => { p.wantRead = true; goReader(); }, { id: "paper-key" }),
+        button("btn-text", "もう一度読み取る", () => startReading(p), { id: "paper-again" })]
+    : button("btn-text", "文字に直せるようにする", () => { p.wantRead = true; goReader(); }, { id: "paper-enable" });
+}
+/* 1か月のカレンダー（月曜はじまり）。記録のある日は印を付け、先の日とともに押せなくする */
+function calendar(p, month, toggle) {
+  const first = `${month}-01`;
+  const days = Array.from({ length: 31 }, (_, i) => addDays(first, i)).filter((d) => monthOf(d) === month);
+  return h("section", { class: "cal", "aria-label": monthName(month) },
+    h("p", { class: "setting-name" }, monthName(month)),
+    h("div", { class: "cal-grid" },
+      DOW_JA.map((x) => h("span", { class: "cal-dow", "aria-hidden": "true" }, x)),
+      days.map((d, i) => {
+        const done = isRecorded(d);
+        return h("button", {
+          type: "button", class: "cal-day" + (done ? " is-done" : ""), id: `cal-${d}`, disabled: done || d > p.day,
+          style: i === 0 ? `grid-column-start: ${weekdayIndex(d) + 1}` : null,
+          "aria-pressed": String(p.picked.has(d)), "aria-label": `${Number(d.slice(5, 7))}月${i + 1}日 ${dowJa(d)}曜日${done ? " 記録あり" : ""}`,
+          onclick: () => toggle(d, `cal-${d}`),
+        }, h("span", { class: "mono" }, String(i + 1)), done && mark("fill"));
+      })));
+}
+
+/* 読み取りを試したときの失敗。記録の口は出さない */
+function paperError(p) {
+  const [text, keepsPhoto] = PAPER_ERRORS[p.error];
+  return [
+    h("h1", { class: "sr" }, "撮ったノート"),
+    paperPhoto(p),
+    h("p", { class: "paper-say", id: "paper-error", role: "alert" }, text, keepsPhoto && p.kept && "写真は残してあります。"),
+    h("div", { class: "actions" }, trialEnd()),
+    h("div", { class: "home-sub" }, p.error === "image"
+      ? retakeButton(p)
+      : button("btn-text", "もう一度読み取る", () => startReading(p), { id: "paper-again" })),
+  ];
+}
+
+const KIND_NAMES = { new: "新", changed: "更新" };
+function paperResult(p) {
+  const { rows } = p;
+  const fresh = rows.filter((x) => x.kind === "new" || x.kind === "changed");
+  const same = rows.filter((x) => x.kind === "same");
+  const plans = rows.filter((x) => x.kind === "plan");
+
+  const foot = h("div", { id: "paper-foot" });
+  const drawFoot = () => foot.replaceChildren(...paperFoot(p).flat(3).filter(Boolean));
+  const line = (row) => h("li", { class: "copy row-edit", "data-kind": row.kind },
+    h("div", { class: "copy-head" },
+      h("span", { class: "copy-kind" }, row.kind === "new" && h("span", { class: "dot", "aria-hidden": "true" }), KIND_NAMES[row.kind]),
+      h("label", { class: "mono", for: `copy-${row.date}` }, `${dotsShort(row.date)} ${dowJa(row.date)}`)),
+    growArea({
+      id: `copy-${row.date}`, ph: "（空にすると、記録しません）", value: row.text,
+      oninput: (v) => { row.text = v; p.edits.set(row.date.slice(8), v); drawFoot(); },
+    }));
+  const fold = (id, name, list, open) => list.length > 0 && h("details", { id, open },
+    h("summary", null, h("span", null, name, "（", mono(list.length), "）")), h("ul", { class: "copies" }, list.map(line)));
+
+  drawFoot();
+  return [
+    h("div", { class: "paper-head" },
+      h("div", null,
+        h("h1", { id: "paper-title" }, p.free ? (p.freeDay === p.day ? "今日の記録" : `${dotsShort(p.freeDay)} の記録`) : `${Number(p.month.slice(5))}月のノート`),
+        fresh.length > 0 && h("p", { class: "note" }, "行を押すと直せます。")),
+      paperPhoto(p)),
+    !p.free && !p.sure && (p.reading.days.length > 0 || p.hasMemo) && monthPicker(p),
+    fresh.length > 0 && h("ul", { class: "ledger copies", id: "paper-fresh" }, fresh.map(line)),
+    fresh.length === 0 && h("p", { class: "paper-say", id: "paper-none" }, "新しい書きこみは見つかりませんでした。"),
+    fold("paper-same", "前に写した日", same, false),
+    fold("paper-plans", "これからの予定", plans, fresh.length === 0),
+    p.hasMemo && h("div", { class: "ledger after" }, editRow({
+      id: "paper-memo", label: "マスの外のメモ", value: p.memo,
+      oninput: (v) => { p.memo = v; drawFoot(); },
+    })),
+    foot,
+  ];
+}
+/* 下のボタン。行を直すたびに、日数を数えなおす */
+function paperFoot(p) {
+  if (p.trial) {
+    return [
+      h("p", { class: "note after", id: "trial-note" }, "試しに読み取りました。記録はしていません。"),
+      h("div", { class: "actions" }, trialEnd()),
+      h("div", { class: "home-sub" }, retakeButton(p)),
+    ];
+  }
+  const change = paperChanges(p);
+  if (change.days === 0 && !change.plans && !change.memo) {
+    return [h("div", { class: "actions" }, todayButton(p)), h("div", { class: "home-sub" }, retakeButton(p))];
+  }
+  return [
+    h("div", { class: "actions" }, button("btn btn-main btn-wide",
+      change.days > 0 ? `${change.days}日分を記録する` : "記録する", () => savePaper(p), { id: "paper-save" })),
+    h("div", { class: "home-sub" },
+      change.days === 0 && button("btn-text", "今日を記録する", () => savePhotoOnly(p), { id: "paper-today" }),
+      retakeButton(p)),
+  ];
+}
+/* 月が読めなかった・今月でも先月でもないとき。読めた月があれば、それも選べる */
+function monthPicker(p) {
+  const now = monthOf(p.day);
+  const options = [[now, `今月（${Number(now.slice(5))}月）`], [monthBefore(now), `先月（${Number(monthBefore(now).slice(5))}月）`]];
+  if (p.read) options.unshift([p.read, `${monthName(p.read)}（読み取り）`]);
+  return h("div", { class: "after", id: "paper-month" },
+    h("p", { class: "setting-name" }, "何月のページ？"),
+    chooser("何月のページ？", options, p.month, (month) => {
+      setPageMonth(p, month);
+      render({ keepScroll: true, focus: `month-${options.findIndex(([m]) => m === month)}` });
+    }, "month"));
+}
+
+/* ==============================================================
    M. 画面：わかったこと帳
    ============================================================== */
 const NOTES_FIRST = 15;     // 最初に出す数。残りはボタンで開く
 
 function viewNotes() {
   const nu = ui.notes;
+  nu.page ??= state.profile.way === "paper" ? "paper" : "learned";
   const dates = recordedDates().reverse();
+  const copied = dates.filter((d) => onPaper(state.entries[d]));
   const learned = dates.filter((d) => filled(state.entries[d], "l2"));
   const trips = dates.filter((d) => hasTrip(state.entries[d]));
   const isSolved = (d) => state.entries[d].l3SolvedAt !== null;
@@ -1803,26 +2689,83 @@ function viewNotes() {
   const emptyText = nu.page === "learned"
     ? "「何がわかった？」に書いた1行が、日付つきでここに増えていきます。"
     : "「どこでつまずいた？」に書いた1行がここに並び、わかった日に「解決」にできます。";
+  const linesPage = () => (list.length === 0
+    ? h("div", { class: "empty" },
+        h("p", null, emptyText),
+        !entryOf(today()).done && h("div", { class: "actions" }, button("btn btn-main", "今夜のデブリーフィングを始める", () => go("debrief"))))
+    : [h("ul", null, shown.map((d) => (nu.page === "learned" ? learnedRow(d) : tripRow(d)))),
+        shown.length < list.length && button("btn-text", `残り${list.length - shown.length}件を見る`, () => {
+          nu.all = true;
+          render({ keepScroll: true });
+        }, { id: "notes-more" })]);
 
   return [
-    h("h1", { class: "counts" },
-      h("span", null, "わかったこと", h("span", { class: "mono", id: "count-learned" }, String(learned.length))),
-      h("span", null, "つまずき", h("span", { class: "mono", id: "count-trips" }, String(trips.length)),
-        h("span", { class: "then" }, "→ 解決"), h("span", { class: "mono", id: "count-solved" }, String(solved.length)))),
-    h("div", { class: "pages", role: "tablist", "aria-label": "帳面の切り替え" }, page("learned", "わかったこと"), page("trips", "つまずき")),
+    nu.page === "paper"
+      ? h("h1", { class: "counts" }, h("span", null, "ノートの写し", h("span", { class: "mono", id: "count-paper" }, String(copied.length))))
+      : h("h1", { class: "counts" },
+          h("span", null, "わかったこと", h("span", { class: "mono", id: "count-learned" }, String(learned.length))),
+          h("span", null, "つまずき", h("span", { class: "mono", id: "count-trips" }, String(trips.length)),
+            h("span", { class: "then" }, "→ 解決"), h("span", { class: "mono", id: "count-solved" }, String(solved.length)))),
+    h("div", { class: "pages", role: "tablist", "aria-label": "帳面の切り替え" },
+      page("learned", "わかったこと"), page("trips", "つまずき"), page("paper", "ノートの写し")),
     h("div", { id: "notes-page", role: "tabpanel", "aria-labelledby": `page-${nu.page}` },
-      list.length === 0
-        ? h("div", { class: "empty" },
-            h("p", null, emptyText),
-            !entryOf(today()).done && h("div", { class: "actions" }, button("btn btn-main", "今夜のデブリーフィングを始める", () => go("debrief"))))
-        : h("ul", null, shown.map((d) => (nu.page === "learned" ? learnedRow(d) : tripRow(d)))),
-      shown.length < list.length && button("btn-text", `残り${list.length - shown.length}件を見る`, () => {
-        nu.all = true;
-        render({ keepScroll: true });
-      }, { id: "notes-more" })),
+      nu.page === "paper" ? paperPage(copied) : linesPage()),
     nightsTable(dates),
   ];
 }
+
+/* ノートの写し：月ごとに、写真・メモ・日付つきの文字を新しい順に */
+const MONTHS_FIRST = 3;
+const monthName = (month) => `${month.slice(0, 4)}年${Number(month.slice(5))}月`;
+function paperPage(copied) {
+  const nu = ui.notes;
+  const months = [...new Set([...copied.map(monthOf), ...Object.keys(state.monthMemos), ...photoMonths])].sort().reverse();
+  if (months.length === 0) {
+    return h("div", { class: "empty" },
+      h("p", null, READER_ON ? "撮ったノートの写真と文字が、ここに月ごとに並びます。" : "撮ったノートの写真と、記録した日が、ここに月ごとに並びます。"),
+      h("div", { class: "actions" }, button("btn btn-main", "ノートを撮る", () => openShoot("camera"), { id: "shoot" })));
+  }
+  const shown = nu.all ? months : months.slice(0, MONTHS_FIRST);
+  return [
+    shown.map((month) => h("section", { class: "month" },
+      h("div", { class: "month-head" },
+        h("h2", null, monthName(month)),
+        h("div", { class: "month-photo", "data-month": month })),
+      state.monthMemos[month] && h("div", { class: "month-memo" },
+        h("p", { class: "note" }, "この月のメモ"), h("p", { class: "memo-text" }, state.monthMemos[month])),
+      h("ul", null, copied.filter((d) => monthOf(d) === month).map((d) => h("li", { class: "memo" }, memoDate(d), paperText(d)))))),
+    shown.length < months.length && button("btn-text", `前の${months.length - shown.length}か月を見る`, () => {
+      nu.all = true;
+      render({ keepScroll: true });
+    }, { id: "notes-more" }),
+  ];
+}
+const paperText = (d) => (filled(state.entries[d], "paper")
+  ? h("p", { class: "memo-text" }, state.entries[d].paper.trim())
+  : h("p", { class: "memo-text note" }, PHOTO_ONLY));
+
+/* 月の写真は、画面を出したあとで読み込む */
+let shownUrls = [];
+async function fillMonthPhotos() {
+  shownUrls.forEach((url) => URL.revokeObjectURL(url));
+  shownUrls = [];
+  for (const box of document.querySelectorAll(".month-photo")) {
+    const page = await getPage(box.dataset.month);
+    if (!page || !box.isConnected) continue;
+    const url = URL.createObjectURL(page.blob);
+    shownUrls.push(url);
+    box.replaceChildren(photoButton(url, `${monthName(box.dataset.month)}のノートの写真を大きく見る`));
+  }
+}
+const photoButton = (url, name) => h("button", { type: "button", class: "thumb", "aria-label": name, onclick: () => showPhoto(url) },
+  h("img", { src: url, alt: "" }));
+function showPhoto(url) {
+  const box = document.getElementById("photo");
+  document.getElementById("photo-img").src = url;
+  document.getElementById("photo-close").onclick = () => box.close();
+  box.showModal();
+}
+
 const memoDate = (d) => h("span", { class: "mono" }, `${dotsShort(d)} ${dowEn(d)}`);
 const learnedRow = (d) => h("li", { class: "memo" }, memoDate(d), h("p", { class: "memo-text" }, state.entries[d].l2.trim()));
 
@@ -1855,7 +2798,7 @@ function nightsTable(dates) {
   }
   return h("section", { class: "block" },
     h("h2", null, "これまでの夜"),
-    h("p", { class: "note" }, "行を押すと、その夜の5行が開きます。「一歩」は、その夜に決めた一歩を次の日にできたかの印です。"),
+    h("p", { class: "note" }, "行を押すと、その夜の記録が開きます。「一歩」は、その夜に決めた一歩を次の日にできたかの印です。"),
     h("div", { class: "ledger" },
       h("table", { class: "log" },
         h("thead", null, h("tr", null,
@@ -1880,7 +2823,7 @@ function logRows(d, t) {
     nu.editing = false;
     render({ keepScroll: true, focus: `log-${d}` });
   };
-  const firstLine = DAY_KEYS.map((k) => e[k].trim()).find(Boolean) ?? "";
+  const firstLine = firstText(e) || PHOTO_ONLY;
   const row = h("tr", { class: "log-row", onclick: toggle },
     h("td", { class: "log-date mono" },
       h("span", d === t ? { class: "is-today", title: "今日" } : null, dots(d)), h("span", { class: "dow" }, dowEn(d))),
@@ -1890,16 +2833,25 @@ function logRows(d, t) {
         h("span", { class: open ? null : "clamp" }, firstLine))));
   if (!open) return [row];
 
-  const rows = QUESTIONS.map((q, i) => (nu.editing
+  /* 紙だけの夜は、空の5行を並べない */
+  const typedRows = (nu.editing || typedAny(e)) && QUESTIONS.map((q, i) => (nu.editing
     ? editRow({ no: i + 1, id: `log-edit-${q.key}`, label: askText(q), ph: q.ph, value: e[q.key], oninput: (v) => writeEntry(d, q.key, v) })
     : readRow({ no: i + 1, label: askText(q), value: e[q.key] })));
+  const paperRow = onPaper(e) && (nu.editing
+    ? editRow({ id: "log-edit-paper", label: "ノートの写し", value: e.paper, oninput: (v) => {
+        e.paperRaw ||= e.paper;                                // 直す前の読み取りを覚えておく
+        writeEntry(d, "paper", v);
+      } })
+    : h("div", { class: "row is-plain" }, h("div", { class: "row-body" },
+        h("div", { class: "row-label" }, "ノートの写し"),
+        h("div", { class: "row-read" + (filled(e, "paper") ? "" : " is-empty") }, e.paper.trim() || PHOTO_ONLY))));
   const switchEdit = (on) => {
     flushSave();
     nu.editing = on;
-    render({ keepScroll: true, focus: on ? "log-edit-l1" : `log-${d}` });
+    render({ keepScroll: true, focus: on ? (onPaper(e) ? "log-edit-paper" : "log-edit-l1") : `log-${d}` });
   };
   return [row, h("tr", null, h("td", { class: "log-detail", colspan: 3 },
-    h("div", { class: "ledger" }, rows),
+    h("div", { class: "ledger" }, paperRow, typedRows),
     h("div", { class: "actions" }, nu.editing
       ? [button("btn", "書き直しを終える", () => switchEdit(false)), h("span", { class: "note" }, "書いた内容は自動で保存されます。")]
       : button("btn", "この夜を書き直す", () => switchEdit(true)))))];
@@ -1926,6 +2878,7 @@ function viewWeek() {
 
   const now = weekFacts(key);
   const before = weekFacts(step(-1));
+  const copied = now.dates.filter((d) => onPaper(state.entries[d]));
   const week = state.weeks[key] ?? newWeek();
   const purpose = state.purpose.text.trim();
   const field = (k, label, no = null, ph = "") => editRow({
@@ -1964,7 +2917,9 @@ function viewWeek() {
             const e = state.entries[d];
             return h("li", { class: "trip" + (e.l3SolvedAt ? " is-solved" : "") }, h("span", null, e.l3.trim()), e.l3SolvedAt && solvedStamp(e.l3SolvedAt));
           }))
-        : h("p", { class: "note" }, "この週は、書いたつまずきがありません。"))),
+        : h("p", { class: "note" }, "この週は、書いたつまずきがありません。")),
+      copied.length > 0 && fact("ノートの写し", h("ul", { id: "week-paper" }, copied.map((d) =>
+        h("li", { class: "copied" }, h("span", { class: "mono" }, `${dotsShort(d)} ${dowJa(d)}`), paperText(d)))))),
 
     h("section", { class: "block" },
       h("h2", null, isThisWeek ? "次の週へ" : "この週に決めたこと"),
@@ -2112,16 +3067,26 @@ const onOff = (key, label, note) => h("div", { class: "setting" },
   h("p", { class: "note" }, note));
 
 const REMINDER_STEPS = [
-  "iPadの「リマインダー」を開き、「新規リマインダー」を押します。",
+  "iPadやiPhoneの「リマインダー」を開き、「新規リマインダー」を押します。",
   "文面を「ホーム画面の航跡を開く」にします。",
   "「詳細」を開き、「日付」と「時刻」をオンにして、書く時刻を選びます。",
   "「繰り返し」を「毎日」にして、「追加」を押します。",
 ];
 
 const HOW_TO = [
-  "書くのは5分でやめます。途中でもかまいません。",
-  "きれいに書かなくて大丈夫です。自分が読めれば十分です。",
-  "忙しい夜は、1行だけで閉じます。それも1夜の記録です。",
+  ...(READER_ON ? [
+    "書くのは、いつもの紙のノートです。ページを1枚撮って、書いた日を選ぶと記録されます。今日は選んであります。",
+    "「設定」で読み取りを使えるようにすると、月のページを見開きで撮るだけで、書いてある日の文字がまとめて写ります（18歳以上）。",
+    "読み取った文字は、行を押すと直せます。うまく読めない日も、写真のまま記録できます。",
+    "毎晩撮らなくてもかまいません。数日分を一度に記録できます。",
+    "写真は、月ごとに最新の1枚が残ります。「わかったこと」の「ノートの写し」で見られます。",
+  ] : [
+    "書くのは、いつもの紙のノートです。ページを1枚撮って「記録する」を押すと、今日の1夜になります。",
+    "毎晩撮らなくてもかまいません。撮ったあとに、書いた日をいくつでも選べます。",
+    "写真は、月ごとに最新の1枚が残ります。「わかったこと」の「ノートの写し」で見られます。",
+  ]),
+  "紙が手元にない日は「打って書く」。忙しい夜は、1行だけで閉じます。それも1夜の記録です。",
+  "書くのは5分でやめます。きれいに書かなくて大丈夫です。",
   "1日抜けても大丈夫です。週に2つまで「予備日」が自動で当たり、通算は減りません。",
   "不安や反省は長々と書かないでおきます。書くなら、最後は「明日、最初に何をする？」で終えます。",
   "不安で眠れない日や食べられない日が続くときは、このアプリではなく、家族や先生に話してください。",
@@ -2150,6 +3115,125 @@ const REASONS = [
     ["https://www.selfdeterminationtheory.org/SDT/documents/2001_DeciKoestnerRyan.pdf", "出典：報酬とやる気の研究のまとめ（英語）"]],
 ];
 
+/* 書き方：紙のノート／打つ */
+const waySetting = () => h("section", { class: "block" },
+  h("h2", null, "書き方"),
+  chooser("書き方", [["paper", "紙のノート"], ["type", "打つ"]], state.profile.way, (way) => {
+    setWay(way);
+    render({ keepScroll: true, focus: `set-way-${WAYS.indexOf(way)}` });
+  }, "set-way"),
+  h("p", { class: "note after" }, "ホームの大きなボタンが変わります。どちらにしても、もう片方も使えます。"));
+
+/* ---- ノートの読み取り ---- */
+const READER_NOTICE = [
+  "ノートの写真は、文字に直すために Google のAIへ送られます。",
+  "無料の枠では、Google の担当者が品質を確かめるために写真や文字を見ることがあります。",
+  "名前や連絡先など、人に見られて困ることは写さないでください。",
+  "打った記録や、ほかの写真は送られません。",
+  "この読み取りは、Google の決まりで18歳以上の人だけが使えます。",
+];
+const KEY_STEPS = [
+  "Google AI Studio を開き、Google アカウントでログインする。",
+  "「APIキーを作成」を押して、できた鍵をコピーする。はじめての人は、規約に同意すると鍵が1つ自動でできています。",
+  "この画面に戻って「鍵を貼り付ける」を押す。",
+];
+/* 設定の「ノートの読み取り」の欄へ */
+function goReader() {
+  go("data");
+  document.getElementById("reader").scrollIntoView();
+}
+function redrawReader(text, focus) {
+  ui.readerFlash = text;
+  render({ keepScroll: true, focus });
+}
+/* 知らせを見せて、年齢の確認と同意をもらう。「使わない」なら鍵を消す */
+async function askConsent() {
+  const reader = loadReader();
+  if (!reader) return;
+  if (!await ask(READER_NOTICE.join("\n"), "18歳以上です。読み取りを使う", "使わない")) {
+    saveReader(null);
+    redrawReader("鍵を消しました。写真のまま記録する形で使えます。", "reader-paste");
+    return;
+  }
+  saveReader({ key: reader.key, agreedAt: nowISO() });
+  readerReady();
+}
+/* 使えるようになった。待っている写真があれば、すぐ読み取る */
+function readerReady() {
+  const p = ui.paper;
+  if (p?.wantRead && p.blob) {
+    go("paper");
+    startReading(p);
+    return;
+  }
+  redrawReader("ノートを撮ると、文字に直すようになりました。", "reader-try");
+}
+async function takeKey(text) {
+  const key = cleanKey(text);
+  if (!looksLikeKey(key)) {
+    redrawReader("鍵として読めませんでした。空白を含まない、20文字以上の文字です。", "reader-key");
+    return;
+  }
+  const agreedAt = loadReader()?.agreedAt ?? null;             // 知らせは1回だけ。貼り直しのときは出さない
+  saveReader({ key, agreedAt });
+  if (agreedAt) readerReady();
+  else { redrawReader("", null); await askConsent(); }
+}
+async function pasteKey() {
+  let text = "";
+  try { text = await navigator.clipboard.readText(); } catch { /* 許されなければ、下の欄へ */ }
+  if (!text.trim()) {
+    redrawReader("自動で貼り付けられませんでした。下の欄を長押しして「ペースト」を選んでください。", "reader-key");
+    return;
+  }
+  await takeKey(text);
+}
+
+function readerSection() {
+  const reader = loadReader();
+  const tail = reader && h("span", { class: "mono" }, reader.key.slice(-4));
+  const flash = ui.readerFlash;
+  ui.readerFlash = "";
+  const field = h("input", {
+    id: "reader-key", type: "text", class: "veiled", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false",
+    onpaste: () => setTimeout(() => { if (looksLikeKey(cleanKey(field.value))) takeKey(field.value); }),
+    onkeydown: (ev) => { if (ev.key === "Enter") { ev.preventDefault(); takeKey(field.value); } },
+  });
+  return h("section", { class: "block", id: "reader" },
+    h("h2", null, "ノートの読み取り"),
+    h("p", { id: "reader-status" }, !reader ? "使っていません。撮ったノートは、写真のまま記録します。"
+      : reader.agreedAt ? ["使っています（鍵の末尾 ", tail, "）。"] : ["鍵は入っています（末尾 ", tail, "）。まだ使っていません。"]),
+    h("p", { class: "message band", id: "reader-message", role: "status", hidden: !flash }, flash),
+    reader?.agreedAt && h("div", { class: "actions" },
+      button("btn", "読み取りを試す", () => openShoot("camera", true), { id: "reader-try" }),
+      button("btn", "最後の写真を読み取り直す", async () => {
+        if (!await readLastPhoto()) redrawReader("残してある写真がまだありません。", "reader-again");
+      }, { id: "reader-again" })),
+    h("p", { class: "after" }, "鍵は自分で作れます（無料。18歳以上）。"),
+    h("ol", { class: "plain-list numbered after", id: "key-steps" }, KEY_STEPS.map((x, i) => h("li", null,
+      h("span", { class: "mono", "aria-hidden": "true" }, String(i + 1)),
+      h("div", null, x, i === 0 && h("div", null, h("a", {
+        class: "btn-text", id: "key-link", href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener",
+      }, "Google AI Studio を開く")))))),
+    h("div", { class: "actions" },
+      button("btn", "鍵を貼り付ける", pasteKey, { id: "reader-paste" }),
+      reader && !reader.agreedAt && button("btn", "読み取りを使う", askConsent, { id: "reader-agree" })),
+    h("div", { class: "reader-hand" },
+      h("div", { class: "field" }, h("label", { for: "reader-key" }, "手で入れるとき"), field),
+      button("btn", "この鍵を使う", () => takeKey(field.value), { id: "reader-use" })),
+    reader && button("btn-text", "鍵を消す", async () => {
+      if (!await ask("読み取りの鍵を、この端末から消します。写真のまま記録する形は、続けて使えます。", "鍵を消す")) return;
+      saveReader(null);
+      redrawReader("鍵を消しました。写真のまま記録する形で使えます。", "reader-paste");
+    }, { id: "reader-clear" }),
+    h("div", { class: "reader-notice after" }, READER_NOTICE.map((x) => h("p", { class: "note" }, x))),
+    button("btn-text", "残してある写真を消す", async () => {
+      if (!await ask("この端末に残したノートの写真を、全部消します。記録は消えません。", "写真を消す")) return;
+      dropPaper();                                             // 途中の写真も手放す
+      redrawReader(await clearPages() ? "写真を消しました。記録はそのままです。" : "写真を消せませんでした。", "reader-wipe");
+    }, { id: "reader-wipe" }));
+}
+
 function statusLine() {
   let last = "まだありません";
   if (state.lastBackupAt) {
@@ -2171,6 +3255,7 @@ function weekAsText() {
     const e = state.entries[d];
     const lines = [`【${dots(d)} ${dowJa(d)}曜日】`];
     QUESTIONS.forEach((q, i) => { if (filled(e, q.key)) lines.push(`${i + 1} ${askText(q)}\n${e[q.key].trim()}`); });
+    if (onPaper(e)) lines.push(`ノートの写し\n${e.paper.trim() || PHOTO_ONLY}`);
     if (e.step) lines.push(`この一歩：${e.step === "o" ? "できた" : "まだ"}`);
     if (e.l3SolvedAt) lines.push(`つまずき：${dotsShort(logicalDate(new Date(e.l3SolvedAt)))} に解決`);
     parts.push(lines.join("\n"));
@@ -2233,6 +3318,8 @@ function viewData() {
     state = normalize(raw);
     ui.stepReply = null;
     ui.q.day = null;
+    ui.notes.page = null;
+    dropPaper();
     saveNow();
     applyLook();
     ui.dataFlash = `置きかえました。記録は${recordedDates().length}夜ぶんです。`;
@@ -2241,22 +3328,24 @@ function viewData() {
 
   return [
     h("h1", null, "設定"),
-    h("p", { class: "promise after", id: "promise" }, PROMISE),
+    h("p", { class: "promise after", id: "promise" }, promiseText()),
     homeHint("data-hint"),
+    waySetting(),
+    READER_ON && readerSection(),
 
     h("section", { class: "block" },
       h("h2", null, "自分の物にする"),
       nameSetting(), coverSetting(),
       h("div", { class: "setting" }, h("p", { class: "setting-name" }, "配色"),
         chooser("配色", THEMES.map((v) => [v, THEME_NAMES[v]]), state.profile.theme, (v) => setProfile("theme", v, `theme-${THEMES.indexOf(v)}`), "theme"),
-        h("p", { class: "note" }, "「自動」は、iPadの明るい・暗いの設定に合わせます。")),
+        h("p", { class: "note" }, "「自動」は、端末の明るい・暗いの設定に合わせます。")),
       cueSetting(),
       onOff("sound", "音", "オンにすると、記録を閉じたときに小さな音が1回鳴ります。"),
       onOff("showCountdown", "残り日数を出す", "オンにすると、「目標」に入れた次の本番までの日数が、ホームに小さく出ます。")),
 
     h("section", { class: "block" },
       h("h2", null, "毎晩のきっかけを作る"),
-      h("p", { class: "note" }, "iPadのリマインダーで、毎日くり返す知らせを作れます。"),
+      h("p", { class: "note" }, "iPadやiPhoneのリマインダーで、毎日くり返す知らせを作れます。"),
       h("ol", { class: "plain-list numbered" }, REMINDER_STEPS.map((x, i) => h("li", null, h("span", { class: "mono", "aria-hidden": "true" }, String(i + 1)), h("span", null, x)))),
       h("p", { class: "note after" }, "文面は「ホーム画面の航跡を開く」にしてください。ここにアプリのアドレスを貼ると、Safariで開いてしまい、記録が別の場所に保存されます。")),
 
@@ -2267,6 +3356,7 @@ function viewData() {
         button("btn btn-main", "バックアップをコピー", copyBackup, { id: "copy-backup" }),
         button("btn", "文章でコピー", copyText, { id: "copy-text" })),
       message, manual,
+      h("p", { class: "note after", id: "backup-note" }, READER_ON ? "写真と読み取りの鍵は入りません。紙のノートが原本です。" : "写真は入りません。紙のノートが原本です。"),
       h("p", { class: "note after" }, "「文章でコピー」は、直近7日分を読みやすい文章にします。自分で見返すときや、人に見せるときに使えます。")),
 
     h("section", { class: "block" },
@@ -2307,11 +3397,12 @@ function updateThemeColor() {
   document.getElementById("theme-color").setAttribute("content", color);
 }
 
-const VIEWS = { home: viewHome, debrief: viewDebrief, notes: viewNotes, week: viewWeek, goal: viewGoal, data: viewData };
+const VIEWS = { home: viewHome, debrief: viewDebrief, notes: viewNotes, week: viewWeek, goal: viewGoal, data: viewData, paper: viewPaper };
 const OLD_NAMES = { today: "home", log: "notes" };                       // 第1版の画面の名前
 function currentView() {
   const name = location.hash.slice(1);
   const known = OLD_NAMES[name] ?? name;
+  if (known === "paper" && !ui.paper) return "home";           // 読み直したあとなど、途中の写真が無いとき
   return Object.hasOwn(VIEWS, known) ? known : "home";
 }
 /* いま出すべき画面：[名前, 組み立てる関数, 画面の種類] */
@@ -2319,8 +3410,8 @@ function pickView() {
   if (ui.scene?.name === "rite") return ["rite", viewRite, "cover"];
   if (ui.scene?.name === "setup") return ["setup", viewSetup, "flow"];
   const name = currentView();
-  if (name === "home" && isFirstTime()) return ["first", viewFirst, "flow"];
-  return [name, VIEWS[name], name === "debrief" ? "flow" : "page"];
+  if (name === "home" && isFirstTime()) return state.profile.way ? ["first", viewFirst, "flow"] : ["choose", viewChoose, "flow"];
+  return [name, VIEWS[name], name === "debrief" || name === "paper" ? "flow" : "page"];
 }
 
 let shownDay = null;      // いま画面に出している「今日」
@@ -2337,6 +3428,8 @@ function go(name) {
 }
 function leaveView() {
   if (shownView === "first") ui.leftFirst = true;
+  /* 読み取りの途中で離れたら中止する。確かめている途中の文字は、「戻る」で戻れるよう残す */
+  if (currentView() !== "paper" && ["prep", "reading"].includes(ui.paper?.stage)) dropPaper();
   ui.scene = null;
   ui.week = null;
   Object.assign(ui.notes, { all: false, open: null, editing: false });
@@ -2353,6 +3446,7 @@ function render({ keepScroll = false, focus = null } = {}) {
   drawChrome(name, mode);
   drawTimer();
   drawFigures(true);
+  fillMonthPhotos();
   window.scrollTo(0, keepScroll ? y : 0);
   if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
 }
@@ -2365,7 +3459,7 @@ function drawChrome(name, mode) {
   document.getElementById("top-date").textContent = `${dotsShort(shownDay)} ${dowEn(shownDay)}`;
   /* 問いの途中は「ホームへ」。最初の1行の画面では、バックアップを戻せるよう「設定」のまま */
   const link = document.getElementById("top-link");
-  const toHome = name === "debrief";
+  const toHome = name === "debrief" || name === "paper";
   link.hidden = mode === "cover" || name === "setup";
   link.textContent = toHome ? "ホームへ" : "設定";
   link.setAttribute("href", toHome ? "#home" : "#data");
@@ -2394,7 +3488,9 @@ function start(d) {
   if (!canStore()) warnNotSaved();
   else if (carried) saveNow();
   applyLook();
+  listenShoot();
   render();
+  findPhotoMonths().then(() => { if (shownView === "notes" && photoMonths.size) render({ keepScroll: true }); });
 
   window.addEventListener("hashchange", () => {
     flushSave();
@@ -2430,6 +3526,7 @@ function start(d) {
   });
 }
 function newDay() {
+  if (currentView() === "paper") return;         // 撮ってから記録するまでは、撮ったときの日付のまま
   ui.scene = null;
   ui.stepReply = null;
   timerReset();

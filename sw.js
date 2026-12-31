@@ -4,7 +4,7 @@
 "use strict";
 
 const PREFIX = "logbook-";
-const CACHE = PREFIX + "v2";
+const CACHE = PREFIX + "v3";
 const FILES = [
   "./",
   "index.html",
