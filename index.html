@@ -2,16 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>5分ログブック</title>
-<meta name="claude:search" content="受験生が毎晩5分、5行だけ書くためのノートのアプリ。今日やったこと、わかったこと、つまずいた所、明日の最初の一歩、もし〜なら〜するの5行を書き、次の日にやれたかを○×で確かめる。5分タイマー、記録の一覧、週の見直し、目標と本番までの日数、バックアップがある。見た目は飛行記録簿のような罫線と等幅の数字の帳面。別の呼び名は、受験ジャーナル、5行日記、勉強の記録ノート、1日5分ノート。">
+<title>航跡</title>
+<meta name="claude:search" content="受験生が毎晩5分、自分の勉強をふり返り、明日の最初の一歩を決めるための記録アプリ。1画面に1つの問いで5行書くと、書いた夜が1本の線（航跡）になって伸びる。減らない通算、週2つの予備日、わかったこと帳、つまずきの解決、週のふり返り、目標、バックアップがある。見た目は濃紺の表紙と海図のような方眼、罫線の帳面。別の呼び名は、5分ログブック、受験ジャーナル、5行日記、勉強のふり返りノート。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="format-detection" content="telephone=no, date=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="5分ログブック">
-<meta name="theme-color" content="#F2F4F3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1520" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="航跡">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" id="theme-color" content="#14233B">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -31,26 +30,39 @@
   --ink-2: #4A5A72;
   --rule: #C9D2DC;
   --rule-strong: #14233B;
-  --signal: #CF481A;      /* 主ボタン・今日の印・確認印・タイマーの線だけ */
+  --signal: #CF481A;      /* 主ボタン・今日の印・線の先端・日付印・タイマーの線だけ */
   --on-signal: #FFFFFF;
-  --ok: #1F6B4E;
-  --ng: #8A2F2F;
   --scrim: rgba(20, 35, 59, .45);
+
+  /* 表紙の色 */
+  --c-kon: #14233B;
+  --c-sumi: #1E1F22;
+  --c-midori: #173327;
+  --c-enji: #4A1F28;
+  --cover: var(--c-kon);
+  --on-cover: #F2F4F3;
+  --on-cover-2: #B4BDC8;
+  --signal-on-cover: #F0703A;   /* 表紙は昼でも濃い色なので、夜の信号色を使う */
+  --grid: rgba(242, 244, 243, .07);
+  --grid-strong: rgba(242, 244, 243, .17);
 
   --mincho: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
   --gothic: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace, "BIZ UDPGothic", "Hiragino Sans";
 
-  /* 文字の段は 12 / 14 / 17 / 22 / 30 だけ（本文のみスマホで16） */
+  /* 文字の段：12 / 14 / 17 / 22 / 30。例外は問いの入力欄 19 と、通算の数字 48 だけ */
   --t-xs: 12px;
   --t-s: 14px;
   --t-body: 17px;
   --t-input: 17px;
+  --t-write: 19px;
   --t-l: 22px;
   --t-xl: 30px;
+  --t-hero: 48px;
 
   --no-w: 64px;           /* 行番号の欄の幅 */
   --side: 32px;           /* 左右の余白 */
+  --bar: 56px;            /* 下のタブの高さ */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -64,9 +76,11 @@
     --rule-strong: #DDE4EC;
     --signal: #F0703A;
     --on-signal: #0D1520;
-    --ok: #5DBB95;
-    --ng: #E08A8A;
     --scrim: rgba(0, 0, 0, .6);
+    --c-kon: #1A2E4B;
+    --c-sumi: #2A2C31;
+    --c-midori: #173428;
+    --c-enji: #582632;
   }
 }
 :root[data-theme="dark"] {
@@ -79,10 +93,15 @@
   --rule-strong: #DDE4EC;
   --signal: #F0703A;
   --on-signal: #0D1520;
-  --ok: #5DBB95;
-  --ng: #E08A8A;
   --scrim: rgba(0, 0, 0, .6);
+  --c-kon: #1A2E4B;
+  --c-sumi: #2A2C31;
+  --c-midori: #173428;
+  --c-enji: #582632;
 }
+:root[data-cover="sumi"] { --cover: var(--c-sumi); }
+:root[data-cover="midori"] { --cover: var(--c-midori); }
+:root[data-cover="enji"] { --cover: var(--c-enji); --signal-on-cover: #FFA47A; }   /* 臙脂の上では橙が沈むため明るくする */
 
 @media (max-width: 599px) {
   :root { --t-body: 16px; --no-w: 40px; --side: 16px; }
@@ -93,10 +112,12 @@
    ============================================================== */
 *, *::before, *::after { box-sizing: border-box; }
 
-html, body { height: 100%; margin: 0; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--paper); }
+/* 上に引っぱったときに見える地も、表紙の色にする */
+html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--cover); }
 
 body {
+  min-height: 100%;
+  margin: 0;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--gothic);
@@ -106,95 +127,127 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
-ul { list-style: none; }
-p, li, dd { text-wrap: pretty; }      /* 最後の行に1文字だけ残るのを減らす */
-h1 + .note { margin-top: 8px; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+p, li, dd { text-wrap: pretty; }
 
 h1, h2 { font-family: var(--mincho); font-weight: 700; line-height: 1.4; }
 h1 { font-size: var(--t-xl); }
 h2 { font-size: var(--t-l); }
+h1 + .note { margin-top: 8px; }
 
 a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .note { font-size: var(--t-s); color: var(--ink-2); }
-.error { font-size: var(--t-s); color: var(--ng); }
+.phrase { display: inline-block; }           /* 言葉の途中で折り返さない */
+.error { padding-left: 12px; border-left: 2px solid var(--ink); font-size: var(--t-s); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [hidden] { display: none !important; }
 
-.page {
+.wrap {
   max-width: calc(760px + var(--side) * 2);
   margin: 0 auto;
-  padding-top: calc(16px + env(safe-area-inset-top));
   padding-right: max(var(--side), env(safe-area-inset-right));
-  padding-bottom: calc(64px + env(safe-area-inset-bottom));
   padding-left: max(var(--side), env(safe-area-inset-left));
 }
+main {
+  padding-top: 24px;
+  padding-bottom: calc(var(--bar) + 40px + env(safe-area-inset-bottom));
+  outline: none;
+}
+.block { margin-top: 48px; }
+.block > h2 { margin-bottom: 16px; }
+.block > h2 + .note { margin-top: -8px; margin-bottom: 16px; }
+.after { margin-top: 16px; }
 
-/* 保存できないときの帯 */
 .band {
-  margin-bottom: 16px;
+  margin-top: 16px;
   padding: 8px 16px;
-  border: 1px solid var(--ng);
-  color: var(--ng);
+  border: 1px solid var(--ink);
   font-size: var(--t-s);
 }
 
-/* ==============================================================
-   3. 題とタブ
-   ============================================================== */
-.masthead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-.masthead-title { font-family: var(--mincho); font-size: var(--t-l); font-weight: 700; }
-.masthead-no { font-size: var(--t-s); color: var(--ink-2); white-space: nowrap; }
-
-.tabs {
-  display: flex;
-  gap: 32px;
-  margin-top: 8px;
-  border-bottom: 1px solid var(--rule);
-}
-.tabs a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 48px;
-  margin-bottom: -1px;
-  border-bottom: 2px solid transparent;
-  color: var(--ink-2);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.tabs a[aria-current="page"] {
-  border-bottom-color: var(--rule-strong);
-  color: var(--ink);
-  font-weight: 700;
-}
-.tabs a:last-child { margin-left: auto; font-size: var(--t-s); }
-
-main { padding-top: 32px; outline: none; }
-.block { margin-top: 48px; }
-.block > h2 { margin-bottom: 16px; }
-.block > .note + .ledger, .block > h2 + .note { margin-bottom: 16px; }
-.after-ledger { margin-top: 16px; }
-
 @media (max-width: 599px) {
-  .tabs { gap: 8px; justify-content: space-between; }
-  .tabs a { font-size: var(--t-s); }
-  .tabs a:last-child { margin-left: 0; }
-  main { padding-top: 24px; }
+  main { padding-top: 16px; }
   .block { margin-top: 40px; }
 }
 
 /* ==============================================================
-   4. ボタン
+   3. 上の帯と、下のタブ
+   ============================================================== */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-top: env(safe-area-inset-top);
+  background: var(--cover);
+  color: var(--on-cover);
+}
+.top .wrap { display: flex; align-items: center; min-height: 52px; gap: 16px; }
+.top :focus-visible { outline-color: var(--on-cover); }
+.top-title { font-family: var(--mincho); font-size: var(--t-l); font-weight: 700; line-height: 1; letter-spacing: .08em; }
+.top-roman { font-size: var(--t-xs); letter-spacing: .16em; color: var(--on-cover-2); }
+.top-date { margin-left: auto; font-size: var(--t-s); color: var(--on-cover-2); white-space: nowrap; }
+.top-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--on-cover);
+  font-size: var(--t-s);
+  white-space: nowrap;
+}
+.top-link[aria-current="page"] { font-weight: 700; text-decoration: none; }
+
+/* 5分の線：上の帯のふちを、左から右へ */
+.timer-line {
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 3px;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.tabs {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  border-top: 1px solid var(--rule);
+  background: var(--sheet);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs .wrap { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tabs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--bar);
+  margin-top: -1px;
+  border-top: 2px solid transparent;
+  color: var(--ink-2);
+  font-size: var(--t-s);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tabs a[aria-current="page"] { border-top-color: var(--rule-strong); color: var(--ink); font-weight: 700; }
+.tabs a:focus-visible { outline-offset: -4px; }
+
+/* 問いの画面と儀式では、下のタブを出さない（1画面に用は1つ） */
+body[data-mode="flow"] .tabs, body[data-mode="cover"] .tabs { display: none; }
+body[data-mode="flow"] main, body[data-mode="cover"] main { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+body[data-mode="cover"] { background: var(--cover); color: var(--on-cover); }
+
+/* ==============================================================
+   4. ボタンと札
    ============================================================== */
 button, input, textarea { font: inherit; color: inherit; }
 
@@ -202,6 +255,7 @@ button, input, textarea { font: inherit; color: inherit; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   min-height: 48px;
   padding: 8px 24px;
   border: 1px solid var(--ink);
@@ -209,20 +263,25 @@ button, input, textarea { font: inherit; color: inherit; }
   background: transparent;
   color: var(--ink);
   line-height: 1.4;
+  text-align: center;
   cursor: pointer;
   touch-action: manipulation;
 }
-.btn-main {
+.btn:active { background: var(--ink); color: var(--paper); }
+.btn:disabled { border-color: var(--rule); background: transparent; color: var(--ink-2); cursor: default; }
+.btn-main, .btn-main:active {
   min-height: 56px;
-  min-width: 296px;
   border-color: var(--signal);
   background: var(--signal);
   color: var(--on-signal);
   font-weight: 700;
 }
-.btn-compact { padding: 8px 16px; font-size: var(--t-s); }
+.btn-main:active { opacity: .85; }
+.btn-wide { width: 100%; min-height: 56px; }
+.btn-compact { min-height: 44px; padding: 8px 16px; font-size: var(--t-s); }
+.btn-cover { border-color: var(--on-cover); color: var(--on-cover); }
+.btn-cover:active { background: var(--on-cover); color: var(--cover); }
 
-/* 文字だけのボタン（候補・削除・控えめなリンク） */
 .btn-text {
   display: inline-flex;
   align-items: center;
@@ -233,28 +292,43 @@ button, input, textarea { font: inherit; color: inherit; }
   background: none;
   font-size: var(--t-s);
   color: var(--ink-2);
+  text-align: left;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
   cursor: pointer;
   touch-action: manipulation;
 }
+.btn-text:disabled { opacity: .55; text-decoration: none; cursor: default; }
 
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 24px; }
-@media (max-width: 599px) {
-  .btn-main { width: 100%; min-width: 0; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--sheet);
+  font-size: var(--t-s);
+  line-height: 1.4;
+  cursor: pointer;
+  touch-action: manipulation;
 }
+.chip:active, .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 
 /* ==============================================================
-   5. 帳面（罫線のある行）
+   5. 帳面（罫線のある行）と入力欄
    ============================================================== */
 .ledger {
-  position: relative;
   border-top: 2px solid var(--rule-strong);
   border-bottom: 2px solid var(--rule-strong);
   background: var(--sheet);
 }
 .row { display: grid; grid-template-columns: var(--no-w) minmax(0, 1fr); }
+.row.is-plain { grid-template-columns: minmax(0, 1fr); }
 .row + .row { border-top: 1px solid var(--rule); }
 .row-no {
   padding-top: 8px;
@@ -266,18 +340,11 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .row-body { min-width: 0; padding: 12px 0 4px; }
 .row-label { display: block; padding: 0 16px; font-size: var(--t-s); line-height: 1.5; color: var(--ink-2); }
-
-/* 書いている行は、行全体を濃い線で囲んで示す */
 .row-edit:focus-within { outline: 2px solid var(--ink); outline-offset: -2px; }
-.row-edit:focus-within .row-no { color: var(--ink); }
 
 /* 高さが伸びる入力欄：見えない写し（::after）が高さを決める */
 .grow { display: grid; }
-.grow::after {
-  content: attr(data-mirror) " ";
-  visibility: hidden;
-  padding-right: 24px;    /* 端末ごとの折り返しの差を吸収するため少し狭くする */
-}
+.grow::after { content: attr(data-mirror) " "; visibility: hidden; padding-right: 24px; }
 .grow > textarea, .grow::after {
   grid-area: 1 / 1;
   min-width: 0;
@@ -304,246 +371,15 @@ button, input, textarea { font: inherit; color: inherit; }
   color: var(--ink);
   resize: none;
   overflow: hidden;
-  outline: none;          /* 代わりに行全体を囲む（.row-edit） */
+  outline: none;          /* 代わりに外側を囲む */
   -webkit-appearance: none;
   appearance: none;
 }
-textarea::placeholder, input::placeholder { color: var(--ink-2); opacity: .72; }
+textarea::placeholder, input::placeholder { color: var(--ink-2); opacity: .8; }
 
 .row-read { padding: 4px 16px 12px; white-space: pre-wrap; }
 .row-read.is-empty { color: var(--ink-2); }
 
-@media (max-width: 599px) {
-  .row-label { padding: 0 12px; }
-  .grow > textarea, .grow::after { padding-left: 12px; }
-  .grow > textarea { padding-right: 12px; }
-  .grow::after { padding-right: 20px; }
-  .row-read { padding: 4px 12px 12px; }
-}
-
-/* ==============================================================
-   6. 確認印
-   ============================================================== */
-.stamp {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--rule);
-  border-radius: 50%;
-  font-family: var(--mincho);
-  font-size: var(--t-l);
-  font-weight: 700;
-  line-height: 1;
-}
-.stamp.is-o { border-color: var(--ok); color: var(--ok); }
-.stamp.is-x { border-color: var(--ng); color: var(--ng); }
-.stamp.is-closed { border-color: var(--signal); color: var(--signal); transform: rotate(-8deg); }
-
-.stamp-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  min-width: 80px;
-  padding: 4px 0;
-  border: 0;
-  border-radius: 3px;
-  background: none;
-  color: var(--ink-2);
-  font-size: var(--t-xs);
-  line-height: 1.5;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.stamp-btn[aria-pressed="true"] { color: var(--ink); }
-.stamp-btn .stamp { transition: transform 120ms ease-out; }
-.stamp-btn:active .stamp { transform: scale(.92); }
-
-.mark-o { color: var(--ok); }
-.mark-x { color: var(--ng); }
-.mark-none { color: var(--ink-2); }
-/* 書体で大きさが変わらないよう、印は図形で描く */
-.mark { display: inline-flex; vertical-align: middle; }
-.mark svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
-
-/* ==============================================================
-   7. 今日
-   ============================================================== */
-.day-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.day-week { font-size: var(--t-s); color: var(--ink-2); }
-.countdown { text-align: right; }
-.countdown-name { font-size: var(--t-s); color: var(--ink-2); line-height: 1.5; }
-.countdown-days { white-space: nowrap; line-height: 1.4; }
-.countdown-days .mono { font-size: var(--t-xl); font-weight: 500; }
-
-.prev {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 32px;
-  padding: 16px 0;
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-}
-.prev-label { font-size: var(--t-s); color: var(--ink-2); }
-.prev-label .mono { margin-left: 8px; }
-.prev-text { white-space: pre-wrap; }
-.prev-stamps { display: flex; gap: 8px; flex: none; }
-
-.strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  min-height: 48px;
-  margin-top: 40px;
-  margin-bottom: 16px;
-}
-.strip h2 { margin-right: auto; }
-.strip-time { font-size: var(--t-l); line-height: 1.4; }
-.strip-time.is-idle { color: var(--ink-2); }
-.strip-buttons { display: flex; gap: 8px; }
-.strip-message { flex-basis: 100%; }
-
-/* タイマーの線：帳面の上端を5分かけて左から右へ */
-.timer-line {
-  position: absolute;
-  top: -2px;
-  left: 0;
-  width: 100%;
-  height: 3px;
-  background: var(--signal);
-  transform: scaleX(0);
-  transform-origin: left center;
-  pointer-events: none;
-}
-.hint { margin-top: 16px; }
-.closing { margin-top: 48px; }
-
-@media (max-width: 599px) {
-  .prev { display: block; margin-top: 24px; }
-  .prev-stamps { justify-content: flex-end; margin-top: 8px; }
-  .strip { gap: 8px; margin-top: 32px; }
-  .strip .btn { padding: 8px 12px; }
-}
-
-/* ==============================================================
-   8. 記録
-   ============================================================== */
-.log { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.log th {
-  padding: 8px 16px;
-  border-bottom: 1px solid var(--rule-strong);
-  color: var(--ink-2);
-  font-size: var(--t-xs);
-  font-weight: 400;
-  text-align: left;
-}
-.log .c-date { width: 168px; }
-.log .c-step { width: 64px; padding-left: 0; padding-right: 0; text-align: center; }
-.log td { padding: 12px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.log td + td, .log th + th { border-left: 1px solid var(--rule); }
-.log-row { cursor: pointer; }
-.log-date { font-size: var(--t-s); white-space: nowrap; line-height: 2; }
-.log-date .dow { margin-left: 8px; color: var(--ink-2); }
-.log-date .is-today { border-bottom: 2px solid var(--signal); }   /* 今日の印 */
-.log .c-step .mark { height: 28px; align-items: center; }
-.log td.c-text { padding: 0; }
-.log-open {
-  display: block;
-  width: 100%;
-  min-height: 52px;
-  padding: 12px 16px;
-  border: 0;
-  background: none;
-  text-align: left;
-  cursor: pointer;
-}
-.log-open:focus-visible { outline-offset: -2px; }
-.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.log-sum td {
-  border-top: 1px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule-strong);
-  background: var(--paper);
-  font-size: var(--t-s);
-}
-.log-total td { border-bottom: 0; background: var(--paper); font-weight: 500; }
-.sum-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
-.log td.log-detail { padding: 0 0 24px; background: var(--paper); }
-.log-detail .ledger { border-top-width: 1px; border-bottom-width: 1px; }
-.log-detail .actions { margin-top: 16px; }
-.tag {
-  display: inline-block;
-  margin-right: 8px;
-  padding: 0 8px;
-  border: 1px solid var(--ink-2);
-  color: var(--ink-2);
-  font-size: var(--t-xs);
-}
-.sample { display: block; padding: 12px 16px; color: var(--ink-2); }
-
-@media (max-width: 599px) {
-  .log th, .log td { padding-left: 8px; padding-right: 8px; }
-  .log .c-date { width: 100px; }
-  .log .c-step { width: 44px; padding-left: 0; padding-right: 0; }
-  .log-date { line-height: 1.7; }
-  .log-date .dow { display: block; margin-left: 0; font-size: var(--t-xs); }
-  .log-open, .sample { padding-left: 12px; padding-right: 8px; }
-}
-
-/* ==============================================================
-   9. 週の見直し
-   ============================================================== */
-.week-head { display: flex; flex-wrap: wrap; justify-content: space-between; }
-.week-head h1 { font-family: var(--mono); font-weight: 500; }
-.week-head .range { margin-left: 8px; font-size: var(--t-l); font-weight: 400; white-space: nowrap; }
-.week-head { align-items: center; gap: 8px 16px; }
-.week-nav { display: flex; gap: 8px; }
-.week-nav .btn:disabled { border-color: var(--rule); color: var(--ink-2); cursor: default; }
-.week-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; min-height: 44px; }
-.score { margin-top: 24px; }
-.score-num { font-size: var(--t-xl); font-weight: 500; line-height: 1.4; }
-.seven {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin-top: 16px;
-  border-top: 1px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule-strong);
-  background: var(--sheet);
-}
-.seven li { padding: 8px 0; text-align: center; }
-.seven li + li { border-left: 1px solid var(--rule); }
-.seven .dow { display: inline-block; color: var(--ink-2); font-size: var(--t-xs); border-bottom: 2px solid transparent; }
-.seven .is-today { border-bottom-color: var(--signal); color: var(--ink); }   /* 今日の印 */
-.seven .mark { display: flex; justify-content: center; padding: 8px 0; }
-.seven .mark svg { width: 20px; height: 20px; }
-
-.past { border-top: 1px solid var(--rule-strong); }
-.past > li { padding: 16px 0; border-bottom: 1px solid var(--rule); }
-.past dt { margin-top: 8px; font-size: var(--t-s); color: var(--ink-2); }
-.past dd { white-space: pre-wrap; }
-
-/* ==============================================================
-   10. 目標
-   ============================================================== */
-.exams { border-top: 2px solid var(--rule-strong); border-bottom: 2px solid var(--rule-strong); background: var(--sheet); }
-.exams li {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 0 16px;
-  min-height: 56px;
-  padding: 4px 16px;
-}
-.exams li + li { border-top: 1px solid var(--rule); }
-.exams .date, .exams .left { font-size: var(--t-s); color: var(--ink-2); white-space: nowrap; }
-.exams .none { display: flex; color: var(--ink-2); }
-
-.add { display: grid; grid-template-columns: minmax(0, 1fr) 208px; gap: 8px 16px; margin-top: 24px; }
 .field label { display: block; margin-bottom: 4px; font-size: var(--t-s); color: var(--ink-2); }
 .field input {
   display: block;
@@ -562,7 +398,280 @@ textarea::placeholder, input::placeholder { color: var(--ink-2); opacity: .72; }
 }
 .field input[type="date"] { font-family: var(--mono); }
 .field input::-webkit-date-and-time-value { text-align: left; }
-.choices { display: flex; flex-wrap: wrap; gap: 0 24px; grid-column: 1 / -1; }
+
+@media (max-width: 599px) {
+  .row-label { padding: 0 12px; }
+  .grow > textarea, .grow::after { padding-left: 12px; }
+  .grow > textarea { padding-right: 12px; }
+  .grow::after { padding-right: 20px; }
+  .row-read { padding: 4px 12px 12px; }
+}
+
+/* ==============================================================
+   6. 印（塗りの丸・輪・点。どれも墨色）
+   ============================================================== */
+.mark { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+.mark svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.mark .is-fill { fill: currentColor; }
+.mark-none { color: var(--ink-2); }
+
+/* ==============================================================
+   7. ホーム
+   ============================================================== */
+.back { margin-bottom: 24px; }
+.back-text { font-family: var(--mincho); font-weight: 600; font-size: var(--t-l); line-height: 1.5; }
+.back-memo { margin-top: 4px; }
+
+/* 昨日の一歩：答えても高さが変わらないよう、返事はボタンと同じ所に出す */
+.step { margin-bottom: 24px; }
+.step-label { font-size: var(--t-s); color: var(--ink-2); }
+.step-label .mono { margin-left: 8px; }
+.step-text { margin-top: 4px; font-family: var(--mincho); font-weight: 600; font-size: var(--t-l); line-height: 1.6; white-space: pre-wrap; }
+.step-answer { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.step-answer .btn { min-height: 60px; font-weight: 700; background: var(--sheet); }
+.step-answer .btn:active { background: var(--ink); }
+.step-answer .mark svg { width: 20px; height: 20px; }
+.step-reply { display: flex; align-items: center; gap: 12px; min-height: 60px; margin-top: 12px; border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); }
+.step-reply p { flex: 1; min-width: 0; }
+.step-more { margin-top: 12px; }
+
+/* 航跡の面 */
+.face { position: relative; overflow: hidden; background: var(--cover); color: var(--on-cover); }
+.face svg { display: block; width: 100%; }
+.face-head { position: absolute; top: 16px; left: 20px; pointer-events: none; }
+.face-total { display: flex; align-items: baseline; gap: 8px; font-family: var(--mincho); font-weight: 600; font-size: var(--t-body); line-height: 1.1; }
+.face-total .mono { font-size: var(--t-hero); font-weight: 500; letter-spacing: -.03em; }
+.face-sub { margin-top: 4px; font-size: var(--t-s); color: var(--on-cover-2); }
+.face-name { position: absolute; top: 18px; right: 20px; max-width: 45%; overflow: hidden; color: var(--on-cover-2); font-size: var(--t-s); text-overflow: ellipsis; white-space: nowrap; }
+.trk-grid { stroke: var(--grid); stroke-width: 1; fill: none; }
+.trk-grid2 { stroke: var(--grid-strong); stroke-width: 1; fill: none; }
+.trk-scale { fill: var(--on-cover); fill-opacity: .42; }
+.trk-frame { fill: none; stroke: var(--on-cover); stroke-opacity: .42; stroke-width: 1; }
+.trk-label { fill: var(--on-cover-2); font-size: var(--t-xs); }
+.trk-seg { stroke: var(--on-cover); stroke-linecap: round; fill: none; }
+.trk-full { stroke-width: 4.5; }
+.trk-line { stroke-width: 1.75; }
+.trk-gap { stroke-width: 2; stroke-dasharray: .1 6; stroke-opacity: .7; }
+.trk-plan { stroke-width: 1.5; stroke-dasharray: .1 7; stroke-opacity: .45; }
+.trk-tip { fill: var(--signal-on-cover); }
+
+@media (max-width: 599px) {
+  .face { margin-right: calc(var(--side) * -1); margin-left: calc(var(--side) * -1); }
+  .face-head { left: 16px; }
+  .face-name { right: 16px; }
+  .step, .back { margin-bottom: 16px; }
+}
+
+/* 今週の7つの印 */
+.weekline { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.weekline-text { font-size: var(--t-s); white-space: nowrap; }
+.seven { display: grid; grid-template-columns: repeat(7, 44px); }
+.weekline .seven { margin-left: -14px; }
+.seven li { display: flex; flex-direction: column; align-items: center; font-size: var(--t-xs); line-height: 1.5; color: var(--ink-2); }
+.seven .cell { display: flex; align-items: center; justify-content: center; height: 24px; color: var(--ink); }
+.seven .dow { border-bottom: 2px solid transparent; }
+.seven .is-today { border-bottom-color: var(--signal); color: var(--ink); }
+.home-main { margin-top: 24px; text-align: center; }
+.home-main .note { margin-top: 12px; }
+.home-foot { margin-top: 24px; }
+
+@media (max-width: 599px) {
+  .weekline { flex-direction: column-reverse; align-items: stretch; }
+  .weekline .seven { grid-template-columns: repeat(7, minmax(0, 1fr)); margin-left: 0; }
+  .weekline-text { text-align: center; }
+  .home-main { margin-top: 16px; }
+}
+
+/* ==============================================================
+   8. 問いの画面
+   ============================================================== */
+.flow-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 44px; }
+.flow-place { font-size: var(--t-s); color: var(--ink-2); }
+.flow-place b { color: var(--ink); }
+.flow-place .part { margin-left: 12px; }
+.timer { display: flex; align-items: center; gap: 0 16px; }
+.timer .btn-text { justify-content: flex-end; }
+.timer-time { font-size: var(--t-body); }
+.timer-message { flex-basis: 100%; font-size: var(--t-s); }
+
+.question { margin-top: 16px; }
+.question label { display: block; font-family: var(--mincho); font-weight: 700; font-size: var(--t-xl); line-height: 1.4; }
+.question label .sub { display: inline-block; margin-left: 4px; font-size: var(--t-l); font-weight: 600; }
+.question .note { margin-top: 4px; }
+.question .chips { margin-top: 16px; }
+.write { margin-top: 16px; border-top: 2px solid var(--rule-strong); border-bottom: 2px solid var(--rule-strong); background: var(--sheet); }
+.write:focus-within { outline: 2px solid var(--ink); outline-offset: -2px; }
+.write .grow > textarea, .write .grow::after { min-height: 136px; padding-top: 16px; padding-bottom: 16px; font-size: var(--t-write); }
+.flow-nav { display: flex; gap: 16px; margin-top: 16px; }
+.flow-nav .btn { min-height: 56px; }
+.flow-nav .btn-main { flex: 1; }
+.flow-short { margin-top: 16px; }
+
+@media (max-width: 599px) {
+  .flow-place .part { display: none; }
+  .question label { font-size: var(--t-l); }
+  .question label .sub { font-size: var(--t-body); }
+  /* 札は1段にして横に送る。入力欄を画面の下へ押し下げない */
+  .question .chips { flex-wrap: nowrap; margin-right: calc(var(--side) * -1); padding-right: var(--side); overflow-x: auto; scrollbar-width: none; }
+}
+
+/* ==============================================================
+   9. 閉じる儀式（この1回だけの動き。全部で1.4秒）
+   ============================================================== */
+body[data-mode="cover"], body[data-mode="cover"] > .wrap, body[data-mode="cover"] main, .rite { display: flex; flex-direction: column; }
+body[data-mode="cover"] > .wrap, body[data-mode="cover"] main, .rite { flex: 1; }
+body[data-mode="cover"] > .wrap { width: 100%; }
+.rite .face { margin-right: calc(var(--side) * -1); margin-left: calc(var(--side) * -1); }
+.rite-record { display: flex; align-items: center; gap: 24px; margin-top: 24px; }
+.rite-record p { font-family: var(--mincho); font-weight: 600; font-size: var(--t-l); line-height: 1.6; }
+.date-stamp { flex: none; width: 88px; height: 88px; color: var(--signal-on-cover); transform: rotate(-8deg); }
+.date-stamp circle, .date-stamp path { fill: none; stroke: currentColor; }
+.date-stamp text { fill: currentColor; text-anchor: middle; }
+.rite-next { margin-top: 48px; }
+.rite-label { font-size: var(--t-s); color: var(--on-cover-2); }
+.rite-step { margin-top: 8px; font-family: var(--mincho); font-weight: 700; font-size: var(--t-xl); line-height: 1.5; white-space: pre-wrap; }
+.rite-fact { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--grid-strong); color: var(--on-cover-2); }
+.rite-milestone { margin-top: 16px; color: var(--on-cover); }
+.rite .actions { margin-top: auto; padding-top: 40px; }
+.rite :focus-visible { outline-color: var(--on-cover); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rite .date-stamp { animation: press 180ms ease-in 800ms backwards; }
+  .rite-record p { animation: appear 160ms linear 960ms backwards; }
+  .rite-next { animation: appear 160ms linear 1100ms backwards; }
+  .rite-fact { animation: appear 160ms linear 1240ms backwards; }
+}
+@keyframes press { from { opacity: 0; transform: rotate(-8deg) scale(1.35); } 70% { opacity: 1; transform: rotate(-8deg) scale(.96); } to { transform: rotate(-8deg) scale(1); } }
+@keyframes appear { from { opacity: 0; } }
+@media (max-width: 599px) {
+  .rite-record { gap: 16px; }
+  .date-stamp { width: 72px; height: 72px; }
+  .rite-step { font-size: var(--t-l); }
+  .rite-next { margin-top: 32px; }
+}
+
+/* ==============================================================
+   10. わかったこと帳
+   ============================================================== */
+.counts { display: flex; flex-wrap: wrap; gap: 0 32px; }
+.counts .mono { margin-left: 8px; font-size: var(--t-xl); font-weight: 500; }
+.counts .then { margin-left: 12px; }
+.counts > span { font-family: var(--mincho); font-weight: 700; font-size: var(--t-l); white-space: nowrap; }
+.pages { display: flex; gap: 32px; margin-top: 16px; border-bottom: 2px solid var(--rule-strong); }
+.pages button { min-height: 48px; padding: 0; border: 0; border-bottom: 4px solid transparent; background: none; color: var(--ink-2); cursor: pointer; }
+.pages button[aria-selected="true"] { border-bottom-color: var(--rule-strong); color: var(--ink); font-weight: 700; }
+.memo { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: start; gap: 0 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.memo > .mono { font-size: var(--t-s); line-height: 2.05; color: var(--ink-2); white-space: nowrap; }
+.memo-text { white-space: pre-wrap; }
+.memo-side { display: flex; align-items: center; gap: 12px; margin: -8px 0; }
+.memo.is-solved .memo-text { color: var(--ink-2); }
+.solved { display: inline-block; padding: 0 8px; border: 1.5px solid var(--ink); border-radius: 2px; font-size: var(--t-s); line-height: 1.8; white-space: nowrap; transform: rotate(-2deg); }
+.empty { padding: 24px 0; border-bottom: 1px solid var(--rule); }
+
+.log { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.log th { padding: 8px 16px; border-bottom: 1px solid var(--rule-strong); color: var(--ink-2); font-size: var(--t-xs); font-weight: 400; text-align: left; }
+.log .c-date { width: 168px; }
+.log .c-step { width: 64px; padding-left: 0; padding-right: 0; text-align: center; }
+.log td { padding: 12px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.log td + td, .log th + th { border-left: 1px solid var(--rule); }
+.log-row { cursor: pointer; }
+.log-date { font-size: var(--t-s); white-space: nowrap; line-height: 2; }
+.log-date .dow { margin-left: 8px; color: var(--ink-2); }
+.log-date .is-today { border-bottom: 2px solid var(--signal); }
+.log .c-step .mark { height: 28px; }
+.log td.c-text { padding: 0; }
+.log-open { display: block; width: 100%; min-height: 52px; padding: 12px 16px; border: 0; background: none; text-align: left; cursor: pointer; }
+.log-open:focus-visible { outline-offset: -2px; }
+.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.log-sum td { border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); background: var(--paper); font-size: var(--t-s); }
+.log-total td { border-bottom: 0; background: var(--paper); font-size: var(--t-s); font-weight: 500; }
+.sum-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.log td.log-detail { padding: 0 0 24px; background: var(--paper); }
+.log-detail .ledger { border-top-width: 1px; border-bottom-width: 1px; }
+.log-detail .actions { margin-top: 16px; }
+
+@media (max-width: 599px) {
+  .counts .mono { margin-left: 4px; font-size: var(--t-l); }
+  .counts > span { font-size: var(--t-body); }
+  .counts .then { margin-left: 8px; }
+  .memo { grid-template-columns: minmax(0, 1fr); padding: 12px 0; }
+  .memo-side { margin: 4px 0 0; }
+  .log th, .log td { padding-left: 8px; padding-right: 8px; }
+  .log .c-date { width: 100px; }
+  .log .c-step { width: 44px; padding-left: 0; padding-right: 0; }
+  .log-date { line-height: 1.7; }
+  .log-date .dow { display: block; margin-left: 0; font-size: var(--t-xs); }
+  .log-open { padding-left: 12px; padding-right: 8px; }
+}
+
+/* ==============================================================
+   11. 週のふり返り
+   ============================================================== */
+.week-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.week-head .range { margin-left: 8px; font-family: var(--mono); font-size: var(--t-body); font-weight: 400; white-space: nowrap; }
+.week-nav { display: flex; gap: 8px; }
+.facts { margin-top: 16px; border-top: 2px solid var(--rule-strong); border-bottom: 2px solid var(--rule-strong); background: var(--sheet); }
+.fact { display: grid; grid-template-columns: 144px minmax(0, 1fr); border-bottom: 1px solid var(--rule); }
+.fact:last-child { border-bottom: 0; }
+.fact dt { padding: 16px; border-right: 1px solid var(--rule); color: var(--ink-2); font-size: var(--t-s); line-height: 2; }
+.fact dd { padding: 12px 16px; }
+.fact .big { margin-right: 4px; font-size: var(--t-xl); font-weight: 500; line-height: 1.3; }
+.fact-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 24px; }
+.fact .seven { margin: 12px 0 4px; grid-template-columns: repeat(7, minmax(0, 1fr)); max-width: 400px; margin-left: -16px; }
+.fact li.trip { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 4px 0; }
+.fact li.trip.is-solved > span:first-child { color: var(--ink-2); }
+.quote { margin-bottom: 16px; padding-left: 20px; border-left: 2px solid var(--rule-strong); font-family: var(--mincho); font-weight: 600; font-size: var(--t-l); line-height: 1.7; white-space: pre-wrap; }
+details { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+summary { display: flex; align-items: center; min-height: 56px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; flex: none; width: 8px; height: 8px; margin: 0 14px 0 4px; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(-45deg); }
+details[open] > summary::before { transform: rotate(45deg); }
+.details-body { padding: 8px 0 24px; }
+.details-body h3 { margin-top: 32px; font-size: var(--t-body); }
+.past > li { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.past dt { margin-top: 8px; font-size: var(--t-s); color: var(--ink-2); }
+.past dd { white-space: pre-wrap; }
+
+@media (max-width: 599px) {
+  .fact { grid-template-columns: 100px minmax(0, 1fr); }
+  .fact dt { padding: 12px 8px; line-height: 1.7; }
+  .fact dd { padding: 8px 12px; }
+  .fact .seven { margin-left: -8px; }
+}
+
+/* ==============================================================
+   12. 目標と設定
+   ============================================================== */
+.exams { border-top: 2px solid var(--rule-strong); border-bottom: 2px solid var(--rule-strong); background: var(--sheet); }
+.exams li { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto auto; align-items: center; gap: 0 16px; min-height: 56px; padding: 4px 16px; }
+.exams li + li { border-top: 1px solid var(--rule); }
+.exams .date, .exams .left { font-size: var(--t-s); color: var(--ink-2); white-space: nowrap; }
+.exams .none { display: flex; color: var(--ink-2); }
+.add { display: grid; grid-template-columns: minmax(0, 1fr) 208px; gap: 8px 16px; margin-top: 24px; }
+.add .chips { grid-column: 1 / -1; }
+
+.setting { padding: 20px 0; border-top: 1px solid var(--rule); }
+.setting:last-child { border-bottom: 1px solid var(--rule); }
+.setting-name { margin-bottom: 8px; font-weight: 700; }
+.setting .field { margin-top: 12px; max-width: 400px; }
+.setting > .field:first-child { margin-top: 0; }
+.setting .note { margin-top: 8px; }
+.covers { display: flex; flex-wrap: wrap; gap: 16px; }
+.cover-btn { padding: 4px; border: 2px solid transparent; border-radius: 3px; background: none; font-size: var(--t-s); cursor: pointer; }
+.cover-btn[aria-pressed="true"] { border-color: var(--ink); font-weight: 700; }
+.cover-chip { display: flex; align-items: flex-end; width: 64px; height: 84px; margin-bottom: 4px; }
+.cover-chip svg { width: 100%; }
+.cover-chip path { fill: none; stroke: #F2F4F3; stroke-width: 2; stroke-linecap: round; }
+.promise { padding: 16px 0; border-top: 2px solid var(--rule-strong); border-bottom: 1px solid var(--rule); font-weight: 700; }
+.message { margin-top: 16px; }
+.paste { display: block; width: 100%; min-height: 128px; margin-top: 8px; padding: 12px 16px; border: 1px solid var(--ink-2); border-radius: 3px; background: var(--sheet); color: var(--ink); font-family: var(--mono); font-size: var(--t-input); line-height: 1.5; resize: vertical; }
+.plain-list li { padding: 12px 0; border-top: 1px solid var(--rule); }
+.plain-list li:last-child { border-bottom: 1px solid var(--rule); }
+.numbered li { display: grid; grid-template-columns: 32px minmax(0, 1fr); }
+.reason { padding: 16px 0; border-top: 1px solid var(--rule); }
+.reasons { border-bottom: 1px solid var(--rule); }
+.reason dt { font-weight: 700; }
+.reason a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t-s); color: var(--ink-2); }
 
 @media (max-width: 599px) {
   .exams li { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 12px; }
@@ -574,34 +683,6 @@ textarea::placeholder, input::placeholder { color: var(--ink-2); opacity: .72; }
   .add .field-date { grid-row: 3; }
 }
 
-/* ==============================================================
-   11. データ
-   ============================================================== */
-.status-lines { margin-top: 16px; }
-.message { margin-top: 16px; }
-.paste {
-  display: block;
-  width: 100%;
-  min-height: 128px;
-  margin-top: 8px;
-  padding: 12px 16px;
-  border: 1px solid var(--ink-2);
-  border-radius: 3px;
-  background: var(--sheet);
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: var(--t-input);
-  line-height: 1.5;
-  resize: vertical;
-}
-.plain-list li { padding: 12px 0; border-top: 1px solid var(--rule); }
-.plain-list li:last-child { border-bottom: 1px solid var(--rule); }
-.reason { padding: 16px 0; border-top: 1px solid var(--rule); }
-.reasons { border-bottom: 1px solid var(--rule); }
-.reason dt { font-weight: 700; }
-.reason a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t-s); color: var(--ink-2); }
-
-/* 確認のダイアログ */
 dialog {
   width: min(480px, calc(100% - 32px));
   padding: 32px;
@@ -617,31 +698,34 @@ dialog .actions { justify-content: flex-end; }
 
 @media (prefers-reduced-motion: reduce) {
   .timer-line { display: none; }            /* 線は動かさず、数字だけ */
-  .stamp-btn .stamp { transition: none; }
 }
 </style>
 </head>
 
-<body>
-<div class="page">
+<body data-mode="page">
+<header class="top">
+  <div class="wrap">
+    <span class="top-title">航跡</span>
+    <span class="top-roman mono" aria-hidden="true">KOSEKI</span>
+    <span class="top-date mono" id="top-date"></span>
+    <a class="top-link" id="top-link" href="#data">設定</a>
+  </div>
+  <div class="timer-line" id="timer-line" hidden></div>
+</header>
+
+<div class="wrap">
   <p class="band" id="band" role="status" hidden></p>
-
-  <header>
-    <div class="masthead">
-      <span class="masthead-title">5分ログブック</span>
-      <span class="masthead-no mono" id="serial" aria-label="記録した日数">No. 0000</span>
-    </div>
-    <nav class="tabs" aria-label="画面の切り替え">
-      <a href="#today">今日</a>
-      <a href="#log">記録</a>
-      <a href="#week">週の見直し</a>
-      <a href="#goal">目標</a>
-      <a href="#data">データ</a>
-    </nav>
-  </header>
-
   <main id="view" tabindex="-1"></main>
 </div>
+
+<nav class="tabs" aria-label="画面の切り替え">
+  <div class="wrap">
+    <a href="#home">ホーム</a>
+    <a href="#notes">わかったこと</a>
+    <a href="#week">週</a>
+    <a href="#goal">目標</a>
+  </div>
+</nav>
 
 <dialog id="ask" aria-labelledby="ask-text">
   <p id="ask-text"></p>
@@ -654,11 +738,11 @@ dialog .actions { justify-content: flex-end; }
 <script>
 "use strict";
 
+/* pure:start  ここから pure:end までは、画面にも保存にも触らない計算だけ */
 /* ==============================================================
-   A. 日付の計算（画面に触らない純粋な関数）
+   A. 日付の計算
    日付は "YYYY-MM-DD" の文字で持ち、足し引きはUTCで行う
    ============================================================== */
-/* pure:start */
 const pad2 = (n) => String(n).padStart(2, "0");
 
 /* 端末の時刻から「記録上の日付」を出す。深夜3時までは前の日 */
@@ -699,6 +783,7 @@ function weekMonday(weekKey) {
   const jan4 = `${weekKey.slice(0, 4)}-01-04`;
   return addDays(jan4, (Number(weekKey.slice(6)) - 1) * 7 - weekdayIndex(jan4));
 }
+const weekDays = (weekKey) => Array.from({ length: 7 }, (_, i) => addDays(weekMonday(weekKey), i));
 
 /* 実在する日付の文字か */
 function isDateStr(s) {
@@ -706,69 +791,38 @@ function isDateStr(s) {
   const d = toUTC(s);
   return !Number.isNaN(d.getTime()) && fromUTC(d) === s;
 }
-/* pure:end */
-
-const DOW_EN = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
-const DOW_JA = ["月曜日", "火曜日", "水曜日", "木曜日", "金曜日", "土曜日", "日曜日"];
-const dots = (dateStr) => dateStr.replaceAll("-", ".");
-const dotsShort = (dateStr) => dots(dateStr).slice(5);
-const dowEn = (dateStr) => DOW_EN[weekdayIndex(dateStr)];
-const dowJa = (dateStr) => DOW_JA[weekdayIndex(dateStr)];
-const weekNo = (weekKey) => `第${Number(weekKey.slice(6))}週`;
-const weekRange = (weekKey) => {
-  const mon = weekMonday(weekKey);
-  return `${dotsShort(mon)} – ${dotsShort(addDays(mon, 6))}`;
-};
-const today = () => logicalDate(new Date());
 
 /* ==============================================================
-   B. 書く項目
+   B. データの形（version 2）と、version 1 からの引き継ぎ
    ============================================================== */
-const DAY_FIELDS = [
-  { key: "l1", label: "今日やったこと", ph: "例：数学の過去問を大問2つ。英単語を100個" },
-  { key: "l2", label: "今日わかったこと（何も見ずに）", ph: "例：確率は、先に場合分けを全部書き出すとミスが減る" },
-  { key: "l3", label: "つまずいた所を1つ", ph: "例：英語の長文で時間が5分足りなかった" },
-  { key: "l4", label: "明日の最初の一歩", ph: "例：朝7時から英語の長文を1題、時間を計って解く" },
-  { key: "l5", label: "もし〜なら、〜する", ph: "例：もしスマホを触りたくなったら、別の部屋に置いて25分のタイマーをかける" },
-];
-const WEEK_FIELDS = [
-  { key: "diff", label: "進んだ日と進まなかった日の違い" },
-  { key: "change", label: "来週変えること（1つだけ）" },
-];
-const REASON_FIELDS = [
-  { key: "why", label: "なぜこの道に進みたいのか" },
-  { key: "after", label: "入ったあと、どうなりたいのか" },
-  { key: "now", label: "そのために今、何をしているか" },
-];
-const GOAL_FIELDS = [
-  { key: "wish", label: "願い（志望校と、取りたい点数）" },
-  { key: "best", label: "それが叶ったとき、一番うれしいこと" },
-  { key: "obstacle", label: "自分の中の邪魔", ph: "例：スマホ、眠気、苦手科目を後回しにする癖" },
-  { key: "plan", label: "もし3が出たら、どうするか" },
-];
-const EXAM_CHOICES = ["1次試験", "2次試験", "3次試験", "共通テスト", "面接・口述"];
+const DAY_KEYS = ["l1", "l2", "l3", "l4", "l5"];
+const WEEK_KEYS = ["change", "move", "why", "after", "now"];
+const GOAL_KEYS = ["wish", "best", "obstacle", "plan"];
+const COVERS = ["kon", "sumi", "midori", "enji"];
+const THEMES = ["auto", "light", "dark"];
 
-/* ==============================================================
-   C. データの形と保存
-   ============================================================== */
-const STORE_KEY = "fivemin-logbook-v1";
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const str = (v) => (typeof v === "string" ? v : "");
 const isoOrNull = (v) => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v : null);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-const newEntry = () => ({ l1: "", l2: "", l3: "", l4: "", l5: "", done: false, step: null, savedAt: null });
-const newWeek = () => ({ diff: "", change: "", why: "", after: "", now: "", savedAt: null });
+/* l4Draft は「小さくして今夜の一歩に入れる」で預かった文。書いた行には数えない */
+const newEntry = () => ({ l1: "", l2: "", l3: "", l4: "", l5: "", done: false, step: null, l3SolvedAt: null, l4Draft: "", savedAt: null });
+const newWeek = () => ({ change: "", move: "", why: "", after: "", now: "", savedAt: null });
+const newProfile = () => ({ name: "", cover: "kon", theme: "auto", cue: "", sound: false, showCountdown: false, setupDone: false });
 const newState = () => ({
-  version: 1,
+  version: 2,
   entries: {},
   weeks: {},
   goal: { wish: "", best: "", obstacle: "", plan: "", savedAt: null },
+  purpose: { text: "", savedAt: null, askedAt: null },
   exams: [],
+  profile: newProfile(),
   lastBackupAt: null,
 });
 
 /* このアプリのデータと言えるか */
-const looksValid = (raw) => isObj(raw) && raw.version === 1 && isObj(raw.entries);
+const looksValid = (raw) => isObj(raw) && (raw.version === 1 || raw.version === 2) && isObj(raw.entries);
 
 /* 読み込んだものを決まった形にそろえる（欠けや型違いで画面が壊れないように） */
 function normalize(raw) {
@@ -776,36 +830,177 @@ function normalize(raw) {
   for (const [date, e] of Object.entries(raw.entries)) {
     if (!isDateStr(date) || !isObj(e)) continue;
     const n = newEntry();
-    for (const f of DAY_FIELDS) n[f.key] = str(e[f.key]);
+    for (const k of DAY_KEYS) n[k] = str(e[k]);
     n.done = e.done === true;
     n.step = e.step === "o" || e.step === "x" ? e.step : null;
+    n.l3SolvedAt = isoOrNull(e.l3SolvedAt);
+    n.l4Draft = str(e.l4Draft);
     n.savedAt = isoOrNull(e.savedAt);
     s.entries[date] = n;
   }
   for (const [key, w] of Object.entries(isObj(raw.weeks) ? raw.weeks : {})) {
     if (!/^\d{4}-W(0[1-9]|[1-4]\d|5[0-3])$/.test(key) || !isObj(w)) continue;
     const n = newWeek();
-    for (const f of [...WEEK_FIELDS, ...REASON_FIELDS]) n[f.key] = str(w[f.key]);
+    for (const k of WEEK_KEYS) n[k] = str(w[k]);
+    if (str(w.diff)) n.diff = w.diff;          // 第1版の欄。画面には出さないが、書いた文は捨てない
     n.savedAt = isoOrNull(w.savedAt);
     s.weeks[key] = n;
   }
   if (isObj(raw.goal)) {
-    for (const f of GOAL_FIELDS) s.goal[f.key] = str(raw.goal[f.key]);
+    for (const k of GOAL_KEYS) s.goal[k] = str(raw.goal[k]);
     s.goal.savedAt = isoOrNull(raw.goal.savedAt);
+  }
+  if (isObj(raw.purpose)) {
+    s.purpose = { text: str(raw.purpose.text), savedAt: isoOrNull(raw.purpose.savedAt), askedAt: isoOrNull(raw.purpose.askedAt) };
   }
   if (Array.isArray(raw.exams)) {
     for (const x of raw.exams) {
-      if (isObj(x) && str(x.name) && isDateStr(x.date)) {
-        s.exams.push({ id: str(x.id) || newId(), name: x.name, date: x.date });
-      }
+      if (isObj(x) && str(x.name) && isDateStr(x.date)) s.exams.push({ id: str(x.id) || newId(), name: x.name, date: x.date });
     }
+  }
+  if (isObj(raw.profile)) {
+    const p = raw.profile;
+    s.profile = {
+      name: str(p.name),
+      cover: COVERS.includes(p.cover) ? p.cover : "kon",
+      theme: THEMES.includes(p.theme) ? p.theme : "auto",
+      cue: str(p.cue),
+      sound: p.sound === true,
+      showCountdown: p.showCountdown === true,
+      setupDone: p.setupDone === true,
+    };
+  } else if (recordedList(s.entries).length > 0) {
+    s.profile.setupDone = true;                // 第1版から使っている人には、最初の設定を出さない
   }
   s.lastBackupAt = isoOrNull(raw.lastBackupAt);
   return s;
 }
 
-const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+/* ==============================================================
+   C. 夜の数え方
+   ============================================================== */
+const NOTHING = "今日はなし";                  // ③の札。つまずきの一覧には数えない
 
+const filled = (e, key) => Boolean(e) && e[key].trim() !== "";
+/* その夜は "full"（5行）か "line"（1行でも書いた）か null（記録なし） */
+function nightKind(e) {
+  const n = DAY_KEYS.filter((k) => filled(e, k)).length;
+  return n === 0 ? null : n === DAY_KEYS.length ? "full" : "line";
+}
+/* 記録した夜の一覧（古い順）。通算は、この数 */
+const recordedList = (entries) => Object.keys(entries).filter((d) => nightKind(entries[d])).sort();
+
+const RESERVE_PER_WEEK = 2;
+/* 予備日：その週の、今日より前の空白に古い順で2つまで。使い始める前の日は数えない */
+function reserveDays(entries, weekKey, today) {
+  const first = recordedList(entries)[0];
+  if (!first) return [];
+  return weekDays(weekKey)
+    .filter((d) => d > first && d < today && !nightKind(entries[d]))
+    .slice(0, RESERVE_PER_WEEK);
+}
+
+const MILESTONES = [7, 14, 30, 60, 100];
+/* 通算の下の1行。すぐ上に通算が出ているので、同じ数字はくり返さない。
+   前半は次の節目だけを静かに示し、半分を過ぎたら残りを出す */
+function milestoneText(n) {
+  const next = MILESTONES.find((m) => m > n);
+  if (!next) return "100夜を越えた";
+  const prev = MILESTONES.filter((m) => m <= n).at(-1) ?? 0;
+  return n - prev > (next - prev) / 2 ? `次の節目まで あと${next - n}夜` : `次の節目 ${next}夜`;
+}
+
+/* つまずきとして数えるか */
+const hasTrip = (e) => filled(e, "l3") && e.l3.trim() !== NOTHING;
+
+/* ==============================================================
+   D. 航跡の形
+   横は日数（右端 span が今日）、縦は積み上げ（全行 +1、1行 +0.5）。
+   幅は最長8週間。始めたばかりの頃は1週間から始めて広げ、線が点に縮まないようにする
+   ============================================================== */
+function trackModel(entries, today, maxSpan = 56) {
+  const days = recordedList(entries).filter((d) => d <= today);
+  const model = { span: 7, segments: [], tip: null, tipIsRecord: false, startsBefore: false };
+  if (days.length === 0) return model;
+
+  model.span = Math.min(maxSpan, Math.max(7, Math.ceil((daysBetween(days[0], today) + 1) / 7) * 7));
+  const xOf = (d) => model.span - daysBetween(d, today);
+  model.startsBefore = xOf(days[0]) - 1 < 0;
+
+  let height = 0;
+  let last = null;                                             // 直前に記録した日の x
+  const gap = (from, to) => {
+    if (to > Math.max(0, from)) model.segments.push({ kind: "gap", x0: Math.max(0, from), y0: height, x1: to, y1: height });
+  };
+  for (const d of days) {
+    const x = xOf(d);
+    const kind = nightKind(entries[d]);
+    if (last !== null) gap(last, x - 1);
+    if (x - 1 >= 0) {                                          // 幅より前の夜は高さに入れない（左端を0にする）
+      const up = kind === "full" ? 1 : .5;
+      model.segments.push({ kind, x0: x - 1, y0: height, x1: x, y1: height + up });
+      height += up;
+    }
+    last = x;
+  }
+  gap(last, model.span - 1);                                   // 最後の記録から昨日まで。今日はまだ空白に数えない
+  const end = model.segments.at(-1);
+  model.tip = end ? { x: end.x1, y: end.y1 } : { x: Math.max(0, last), y: 0 };
+  model.tipIsRecord = Boolean(end) && end.kind !== "gap";
+  return model;
+}
+/* pure:end */
+
+const DOW_EN = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+const DOW_JA = ["月", "火", "水", "木", "金", "土", "日"];
+const dots = (dateStr) => dateStr.replaceAll("-", ".");
+const dotsShort = (dateStr) => dots(dateStr).slice(5);
+const dowEn = (dateStr) => DOW_EN[weekdayIndex(dateStr)];
+const dowJa = (dateStr) => DOW_JA[weekdayIndex(dateStr)];
+const weekNo = (weekKey) => `第${Number(weekKey.slice(6))}週`;
+const weekRange = (weekKey) => `${dotsShort(weekMonday(weekKey))} – ${dotsShort(addDays(weekMonday(weekKey), 6))}`;
+const today = () => logicalDate(new Date());
+const nowISO = () => new Date().toISOString();
+
+/* ==============================================================
+   E. 問いと項目
+   ============================================================== */
+const SUBJECTS = ["英語", "数学", "国語", "物理", "化学", "生物", "日本史", "世界史", "地理", "公民", "小論文"];
+
+const QUESTIONS = [
+  { key: "l1", ask: "今日、何をやった？", ph: "例：数学の過去問を大問2つ。英単語を100個" },
+  { key: "l2", ask: "何がわかった？", sub: "何も見ずに", note: "教科書もノートも閉じて。思い出せなかった所が、明日の復習の場所です。" },
+  { key: "l3", ask: "どこでつまずいた？", sub: "1つだけ", ph: "例：英語の長文で時間が5分足りなかった" },
+  { key: "l4", ask: "明日、最初に何をする？", note: "教科・量・始める時刻まで", ph: "例：朝7時から英語の長文を1題、時間を計って解く" },
+  { key: "l5", ask: "もし◯◯なら、どうする？", note: "例：もしスマホを触りたくなったら、別の部屋に置いて25分のタイマーをかける" },
+];
+const askText = (q) => (q.sub ? `${q.ask} ${q.sub}` : q.ask);
+/* 上に出す位置：ふり返り3問と、明日の打ち合わせ2問 */
+const placeOf = (i) => (i < 3
+  ? { name: "デブリーフィング", at: `${i + 1}/3`, part: "今日のふり返り" }
+  : { name: "ブリーフィング", at: `${i - 2}/2`, part: "明日の打ち合わせ" });
+
+const REASON_FIELDS = [
+  { key: "why", label: "なぜこの道に？" },
+  { key: "after", label: "入ったあと、どうなりたい？" },
+  { key: "now", label: "そのために今、何をしている？" },
+];
+const GOAL_FIELDS = [
+  { key: "wish", label: "どこに受かりたい？ 何点取りたい？" },
+  { key: "best", label: "それが叶ったとき、一番うれしいことは？" },
+  { key: "obstacle", label: "自分の中の邪魔は何？", ph: "例：スマホ、眠気、苦手科目を後回しにする癖" },
+  { key: "plan", label: "もし3が出てきたら、どうする？" },
+];
+const PURPOSE_ASK = "合格した先で、誰のために何をしていたい？";
+const EXAM_CHOICES = ["1次試験", "2次試験", "3次試験", "共通テスト", "面接・口述"];
+const CUE_CHOICES = ["歯みがきの後", "風呂の後", "勉強を終えたら", "寝る前"];
+const COVER_NAMES = { kon: "紺", sumi: "墨", midori: "深緑", enji: "臙脂" };
+const THEME_NAMES = { auto: "自動", light: "昼", dark: "夜" };
+
+/* ==============================================================
+   F. 保存
+   ============================================================== */
+const STORE_KEY = "fivemin-logbook-v1";
 let state = null;
 let saveTimer = 0;
 
@@ -837,7 +1032,7 @@ function load() {
   if (text) {
     // 読めないデータは、上書きで失わないよう別の名前で残す
     try { localStorage.setItem(STORE_KEY + "-unreadable", text); } catch { /* 残せないときは進む */ }
-    showBand("前の記録を読み取れませんでした。新しい帳面で始めます。バックアップがあれば「データ」から戻せます。");
+    showBand("前の記録を読み取れませんでした。新しい帳面で始めます。バックアップがあれば「設定」から戻せます。");
   }
   return newState();
 }
@@ -858,61 +1053,96 @@ function saveSoon() {
 const flushSave = () => { if (saveTimer) saveNow(); };
 
 /* ---- 記録を読む小さな関数 ---- */
-const hasText = (o, fields) => fields.some((f) => o[f.key].trim() !== "");
-const isRecorded = (e) => e.done || hasText(e, DAY_FIELDS);
-const recordedDates = () => Object.keys(state.entries).filter((d) => isRecorded(state.entries[d])).sort();
-const countSteps = (dates, mark) => dates.filter((d) => state.entries[d].step === mark).length;
+const entryOf = (day) => state.entries[day] ?? newEntry();
+const recordedDates = () => recordedList(state.entries);
+const lastBefore = (day) => recordedDates().filter((d) => d < day).at(-1) ?? null;
+const inWeek = (dates, key) => dates.filter((d) => isoWeekKey(d) === key);
 
+/* 一歩の数。その一歩を「書いた日」の週に数える */
+function stepCount(dates) {
+  const marked = dates.filter((d) => state.entries[d].step !== null);
+  return { all: marked.length, done: marked.filter((d) => state.entries[d].step === "o").length };
+}
+function weekFacts(key) {
+  const dates = inWeek(recordedDates(), key);
+  const reserve = reserveDays(state.entries, key, today());
+  return {
+    dates, reserve,
+    reserveLeft: RESERVE_PER_WEEK - reserve.length,
+    step: stepCount(dates),
+    learned: dates.filter((d) => filled(state.entries[d], "l2")).length,
+    trips: dates.filter((d) => hasTrip(state.entries[d])),
+  };
+}
 function nextExam() {
   const t = today();
   return state.exams.filter((x) => x.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0] ?? null;
 }
-
 /* 最後のバックアップから7日以上か。一度も取っていなければ最初の記録から数える */
 function backupIsOld() {
   const from = state.lastBackupAt ? logicalDate(new Date(state.lastBackupAt)) : recordedDates()[0];
   return Boolean(from) && daysBetween(from, today()) >= 7;
 }
 
+function writeEntry(day, key, value) {
+  const e = (state.entries[day] ??= newEntry());
+  if (e[key] === value) return;
+  e[key] = value;
+  e.savedAt = nowISO();
+  saveSoon();
+}
+
 /* ==============================================================
-   D. 画面を組み立てる道具
+   G. 画面を組み立てる道具
    利用者の文字は textContent / value だけで入れる
    ============================================================== */
-function h(tag, props, ...children) {
-  const el = document.createElement(tag);
+function build(el, props, children) {
   for (const [k, v] of Object.entries(props ?? {})) {
     if (v === undefined || v === null || v === false) continue;
-    if (k === "class") el.className = v;
-    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
     else if (k === "value") el.value = v;
     else el.setAttribute(k, v === true ? "" : v);
   }
-  for (const c of children.flat()) {
-    if (c === null || c === undefined || c === false) continue;
+  for (const c of children.flat(3)) {
+    if (c === null || c === undefined || c === false || c === "") continue;
     el.append(c);   // 文字はテキストノードとして入る
   }
   return el;
 }
+const h = (tag, props, ...children) => build(document.createElement(tag), props, children);
+const s = (tag, props, ...children) => build(document.createElementNS("http://www.w3.org/2000/svg", tag), props, children);
 
 const button = (cls, text, onclick, props) => h("button", { type: "button", class: cls, onclick, ...props }, text);
+const mono = (text) => h("span", { class: "mono" }, String(text));
 
-/* 帳面の1行（入力） */
-function editRow({ no, id, label, ph = "", value, locked = false, oninput }) {
-  const placeholder = locked ? "" : ph;
-  const grow = h("div", { class: "grow", "data-mirror": value || placeholder });
+/* 高さが伸びる入力欄 */
+function growArea({ id, ph = "", value, rows = 1, oninput, ...rest }) {
+  const grow = h("div", { class: "grow", "data-mirror": value || ph });
   const area = h("textarea", {
-    id, rows: 1, placeholder, readonly: locked, value,
+    id, rows, placeholder: ph, value, ...rest,
     oninput: () => {
-      grow.setAttribute("data-mirror", area.value || placeholder);
+      grow.setAttribute("data-mirror", area.value || ph);
       oninput(area.value);
     },
   });
   grow.append(area);
-  return h("div", { class: "row row-edit" },
-    h("div", { class: "row-no mono", "aria-hidden": "true" }, String(no)),
-    h("div", { class: "row-body" }, h("label", { class: "row-label", for: id }, label), grow));
+  return grow;
+}
+/* 札などから入力欄の中身を変える */
+function setArea(id, value) {
+  const area = document.getElementById(id);
+  area.value = value;
+  area.dispatchEvent(new Event("input"));
+  area.focus();
+  area.setSelectionRange(value.length, value.length);
 }
 
+/* 帳面の1行（入力） */
+function editRow({ no = null, id, label, ph, value, oninput }) {
+  return h("div", { class: "row row-edit" + (no === null ? " is-plain" : "") },
+    no !== null && h("div", { class: "row-no mono", "aria-hidden": "true" }, String(no)),
+    h("div", { class: "row-body" }, h("label", { class: "row-label", for: id }, label), growArea({ id, ph, value, oninput })));
+}
 /* 帳面の1行（読むだけ） */
 function readRow({ no, label, value }) {
   const empty = value.trim() === "";
@@ -923,27 +1153,46 @@ function readRow({ no, label, value }) {
       h("div", { class: "row-read" + (empty ? " is-empty" : "") }, empty ? "（空欄）" : value)));
 }
 
-/* ○ × ・ の小さい印 */
-function mark(step) {
-  const [cls, path, name] =
-    step === "o" ? ["mark-o", "M8 1.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13z", "やれた"]
-    : step === "x" ? ["mark-x", "M3 3L13 13M13 3L3 13", "やれなかった"]
-    : ["mark-none", "M7 8h2", "未記入"];
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 16 16");
-  svg.setAttribute("aria-hidden", "true");
-  svg.append(document.createElementNS(NS, "path"));
-  svg.firstChild.setAttribute("d", path);
-  return h("span", { class: `mark ${cls}`, role: "img", "aria-label": name }, svg);
+/* 印：塗りの丸 fill ／ 輪 ring ／ 点 none */
+function mark(kind, name) {
+  const shape = {
+    fill: () => s("circle", { cx: 8, cy: 8, r: 6, class: "is-fill" }),
+    ring: () => s("circle", { cx: 8, cy: 8, r: 6 }),
+    none: () => s("circle", { cx: 8, cy: 8, r: 1, class: "is-fill" }),
+  }[kind]();
+  return h("span", { class: `mark mark-${kind}`, role: name ? "img" : null, "aria-label": name, "aria-hidden": name ? null : "true" },
+    s("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" }, shape));
+}
+const stepMark = (step) => (step === "o" ? mark("fill", "できた") : step === "x" ? mark("ring", "まだ") : mark("none", "未記入"));
+
+/* 今週の7つの印 */
+function sevenMarks(key) {
+  const t = today();
+  const reserve = reserveDays(state.entries, key, t);
+  return h("ul", { class: "seven" }, weekDays(key).map((d) => {
+    const kind = nightKind(state.entries[d]);
+    return h("li", null,
+      h("span", { class: "cell" },
+        kind === "full" ? mark("fill", "5行") : kind === "line" ? mark("ring", "1行から4行")
+          : reserve.includes(d) ? "予備" : mark("none", "記録なし")),
+      h("span", { class: "dow" + (d === t ? " is-today" : "") }, dowJa(d)));
+  }));
+}
+
+/* いくつかから1つを選ぶ札 */
+function chooser(label, options, current, onpick, idBase) {
+  return h("div", { class: "chips", role: "group", "aria-label": label },
+    options.map(([value, text], i) => button("chip", text, () => onpick(value),
+      { id: `${idBase}-${i}`, "aria-pressed": String(value === current) })));
 }
 
 /* ホーム画面のアイコンから開いていないときだけ出す案内 */
 function homeHint(id) {
   const fromIcon = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
-  return !fromIcon && h("p", { class: "note", id },
+  return !fromIcon && h("p", { class: "note after", id },
     "Safariの共有ボタンから「ホーム画面に追加」をして、そのアイコンから開くと、記録が消えにくくなります。");
 }
+const PROMISE = "記録はこのiPadの中だけ。家族にも、作った人にも送られません。";
 
 /* ページ内の確認ダイアログ。はい→true */
 function ask(text, yesLabel) {
@@ -963,35 +1212,123 @@ function ask(text, yesLabel) {
 }
 
 /* ==============================================================
-   E. 5分タイマー（画面を切り替えても続く。終わりの時刻から残りを計算）
+   H. 航跡の図
+   ============================================================== */
+const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* host の幅に合わせて描く。animate のときは最後の1区間だけを 600ms で伸ばす */
+function drawTrack(host, { height, animate = false, delay = 0, top = 56 }) {
+  const width = Math.round(host.clientWidth);
+  if (!width) return;
+  const t = today();
+  const m = trackModel(state.entries, t);
+  const left = m.startsBefore ? 0 : 24;                        // 幅より前から続く線は、面の端から入ってくる
+  const right = width - 32;
+  const scaleY = height - 34;                                  // 日付の目盛の位置
+  const base = scaleY - 28;
+  const px = (x) => left + (x / m.span) * (right - left);
+  const py = (y) => base - (y / m.span) * (base - top);
+  const n1 = (v) => v.toFixed(1);
+  const line = (x0, y0, x1, y1) => `M${n1(x0)} ${n1(y0)}L${n1(x1)} ${n1(y1)}`;
+
+  /* 方眼：月曜を太めの線に。週の間を等分し、同じ間隔で横にも引く */
+  const weekW = ((right - left) / m.span) * 7;
+  const parts = weekW >= 420 ? 14 : weekW >= 130 ? 7 : Math.max(2, Math.round(weekW / 26));
+  const pitch = weekW / parts;
+  const mondayX = px(m.span - weekdayIndex(t));
+  let fine = "", bold = "";
+  for (let i = -Math.ceil(mondayX / pitch); mondayX + i * pitch <= width; i++) {
+    const d = line(mondayX + i * pitch, 0, mondayX + i * pitch, scaleY);
+    if (i % parts === 0) bold += d; else fine += d;
+  }
+  for (let y = base; y > 0; y -= pitch) fine += line(0, y, width, y);
+
+  /* 図郭の目盛：1日ごとに塗りと抜きを交互に */
+  let scale = "";
+  const dayW = (right - left) / m.span;
+  for (let x = -Math.ceil(left / dayW); x < m.span; x++) {
+    if ((m.span - x) % 2 === 0) scale += `M${n1(px(x))} ${scaleY}h${n1(dayW)}v5h${n1(-dayW)}z`;
+  }
+  /* 月曜の日付。せまいときは1つおき */
+  const labels = [];
+  const every = weekW < 52 ? 14 : 7;
+  for (let back = weekdayIndex(t); back <= m.span; back += every) {
+    const x = px(m.span - back);
+    if (x > right - 52 || x < 20) continue;
+    labels.push(s("text", { class: "trk-label mono", x: n1(x), y: height - 10, "text-anchor": "middle" }, dotsShort(addDays(t, -back))));
+  }
+
+  const total = recordedDates().length;
+  const svg = s("svg", {
+    viewBox: `0 0 ${width} ${height}`, height, role: "img",
+    "aria-label": total ? `航跡の図。直近${m.span / 7}週間。通算${total}夜。` : "航跡の図。まだ線はありません。",
+  },
+    s("path", { class: "trk-grid", d: fine }),
+    s("path", { class: "trk-grid2", d: bold }),
+    s("path", { class: "trk-scale", d: scale }),
+    s("path", { class: "trk-frame", d: `${line(0, scaleY, width, scaleY)}${line(0, scaleY + 5, width, scaleY + 5)}` }),
+    labels,
+    s("text", { class: "trk-label", x: right, y: height - 10, "text-anchor": "middle" }, "今日"),
+    s("path", { class: "trk-frame", d: line(right, scaleY - 6, right, scaleY) }));
+
+  if (!m.tip) {
+    svg.append(s("path", { class: "trk-seg trk-plan", d: line(px(0), base, right, py(m.span * .62)) }));
+    host.replaceChildren(svg);
+    return;
+  }
+
+  /* 点線を下に、書いた夜の線を上に */
+  let lastSeg = null;
+  for (const kind of ["gap", "line", "full"]) {
+    for (const seg of m.segments.filter((g) => g.kind === kind)) {
+      const el = s("path", { class: `trk-seg trk-${kind}`, d: line(px(seg.x0), py(seg.y0), px(seg.x1), py(seg.y1)) });
+      if (seg === m.segments.at(-1)) lastSeg = { el, seg };
+      svg.append(el);
+    }
+  }
+  const tip = s("circle", { class: "trk-tip", cx: n1(px(m.tip.x)), cy: n1(py(m.tip.y)), r: 7 });
+  svg.append(tip);
+  host.replaceChildren(svg);
+
+  if (animate && m.tipIsRecord && !lessMotion() && tip.animate) {
+    const { el, seg } = lastSeg;
+    const dx = px(seg.x0) - px(seg.x1);
+    const dy = py(seg.y0) - py(seg.y1);
+    const len = Math.hypot(dx, dy);
+    const timing = { duration: 600, delay, easing: "cubic-bezier(.3, 0, .2, 1)", fill: "backwards" };
+    el.animate([{ strokeDasharray: `0 ${len + 9}`, opacity: delay ? 0 : 1 }, { opacity: 1, offset: .02 }, { strokeDasharray: `${len} ${len + 9}` }], timing);
+    tip.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], timing);
+  }
+}
+
+/* ==============================================================
+   I. 5分タイマー（画面を離れても続く。終わりの時刻から残りを計算）
    ============================================================== */
 const TIMER_MS = 5 * 60 * 1000;
-const timer = { status: "idle", left: TIMER_MS, endAt: 0, handle: 0 };   // idle / running / paused / finished
+const timer = { status: "idle", left: TIMER_MS, endAt: 0, handle: 0 };   // idle / running / paused / finished / hidden
 
 function timerStart() {
   timer.endAt = Date.now() + timer.left;
   timer.status = "running";
   clearInterval(timer.handle);
   timer.handle = setInterval(timerTick, 200);
-  drawStrip();
 }
 function timerPause() {
   timer.left = Math.max(0, timer.endAt - Date.now());
   timer.status = "paused";
   clearInterval(timer.handle);
-  drawStrip();
 }
-function timerReset() {
+function timerReset(status = "idle") {
   clearInterval(timer.handle);
   timer.left = TIMER_MS;
-  timer.status = "idle";
+  timer.status = status;
 }
 function timerTick() {
   timer.left = Math.max(0, timer.endAt - Date.now());
   if (timer.left === 0) {
     clearInterval(timer.handle);
     timer.status = "finished";
-    drawStrip();
+    drawTimer();
   } else {
     drawTime();
   }
@@ -1003,324 +1340,670 @@ function timerText() {
 /* 数字と線だけを描きなおす */
 function drawTime() {
   const time = document.getElementById("timer-time");
-  const line = document.getElementById("timer-line");
   if (time && time.textContent !== timerText()) time.textContent = timerText();
-  if (line) line.style.transform = `scaleX(${1 - timer.left / TIMER_MS})`;
+  document.getElementById("timer-line").style.transform = `scaleX(${1 - timer.left / TIMER_MS})`;
 }
-
-/* 帳面の上の帯：書いている間はタイマー、閉じたあとは確認印 */
-function drawStrip(refocus = true) {
-  const strip = document.getElementById("strip");
-  if (!strip) return;
-  const entry = state.entries[shownDay];
-  const hadFocus = refocus && strip.contains(document.activeElement);
-  const title = h("h2", null, "今日の5行");
-
-  if (entry?.done) {
-    const at = entry.savedAt ? new Date(entry.savedAt) : null;
-    strip.replaceChildren(title,
-      at && h("span", { class: "note" },
-        h("span", { class: "mono" }, `${pad2(at.getHours())}:${pad2(at.getMinutes())}`), " に閉じました"),
-      h("span", { class: "stamp is-closed", role: "img", "aria-label": "済" }, "済"));
-    drawTime();
-    return;
-  }
-
-  const again = () => button("btn btn-compact", "やり直す", () => { timerReset(); timerStart(); });
-  const buttons = {
-    idle: () => [button("btn", "5分はじめる", timerStart)],
-    running: () => [button("btn btn-compact", "止める", timerPause), again()],
-    paused: () => [button("btn btn-compact", "続ける", timerStart), again()],
-    finished: () => [again()],
-  }[timer.status]();
-
-  strip.replaceChildren(title,
-    h("span", { class: "strip-time mono" + (timer.status === "idle" ? " is-idle" : ""), id: "timer-time", role: "timer", "aria-label": "残り時間" }, timerText()),
-    h("div", { class: "strip-buttons" }, buttons),
-    ...(timer.status === "finished"
-      ? [h("p", { class: "strip-message", role: "status" }, "5分たちました。途中でも終わりにしましょう。")]
-      : []));
+function drawTimer() {
+  const box = document.getElementById("timer");
+  document.getElementById("timer-line").hidden = !box || timer.status === "idle" || timer.status === "hidden";
+  if (!box) return;
+  const hadFocus = box.contains(document.activeElement);
+  const act = (text, fn, id) => button("btn-text", text, () => { fn(); drawTimer(); }, { id });
+  const hide = () => act("消す", () => timerReset("hidden"), "timer-hide");
+  const time = () => h("span", { class: "timer-time mono", id: "timer-time", role: "timer", "aria-label": "残り時間" }, timerText());
+  box.replaceChildren(...{
+    idle: () => [],
+    hidden: () => [act("5分を計る", () => { timerReset(); timerStart(); }, "timer-toggle")],
+    running: () => [time(), act("止める", timerPause, "timer-toggle"), hide()],
+    paused: () => [time(), act("続ける", timerStart, "timer-toggle"), hide()],
+    finished: () => [time(), hide()],
+  }[timer.status]());
+  const message = document.getElementById("timer-message");
+  message.textContent = timer.status === "finished" ? "5分たちました。途中でも終わりにしていい。" : "";
   drawTime();
-  if (hadFocus) strip.querySelector("button")?.focus();
+  if (hadFocus) box.querySelector("button")?.focus();
 }
 
 /* ==============================================================
-   F. 画面：今日
+   J. 画面：ホーム
    ============================================================== */
-let shownDay = null;      // いま画面に出している「今日」
+const ui = {
+  scene: null,            // 儀式 { name:"rite", … } ／ 最初の設定 { name:"setup" } ／ なし
+  leftFirst: false,       // 最初の1行の画面から、自分でホームへ移った
+  opened: false,          // 線の最後の1区間を描く動きは、開いたときの1回だけ
+  stepReply: null,        // 昨日の一歩への返事 { day, value, moved }
+  q: { day: null, at: 0, touched: {} },                        // 問いの位置と、下書きに手を入れたか
+  notes: { page: "learned", held: new Set(), all: false, open: null, editing: false },
+  week: null,             // 見ている過去の週。null は今週
+  dataFlash: "",
+};
 
-function viewToday() {
-  shownDay = today();
-  const day = shownDay;
-  const entry = state.entries[day] ?? newEntry();
-  const exam = nextExam();
-  const lateNight = new Date().getHours() < 3;
+/* まだ1件もない人（または最初の1行を書いている途中の人）か */
+function isFirstTime() {
+  if (state.profile.setupDone || ui.leftFirst) return false;
+  const t = today();
+  const e = entryOf(t);
+  return recordedDates().every((d) => d === t) && !e.done && !DAY_KEYS.slice(1).some((k) => filled(e, k));
+}
 
-  /* 前の記録日の4行目 */
-  const prevDay = recordedDates().filter((d) => d < day).at(-1);
-  const prevText = prevDay ? state.entries[prevDay].l4.trim() : "";
+function viewHome() {
+  const t = today();
+  const e = entryOf(t);
+  const dates = recordedDates();
+  const total = dates.length;
+  const wk = weekFacts(isoWeekKey(t));
+  const prev = lastBefore(t);
+  const { profile } = state;
 
+  const label = e.done ? "今夜の記録を見る・直す" : nightKind(e) ? "続きから書く" : "今夜のデブリーフィングを始める";
   return [
-    h("div", { class: "day-head" },
-      h("div", null,
-        h("h1", null, dots(day)),
-        h("p", { class: "day-week" }, h("span", { class: "mono" }, dowEn(day)), ` ${dowJa(day)}`)),
-      exam ? countdown(exam, day) : h("a", { class: "btn-text", href: "#goal" }, "本番の日を登録する")),
-    lateNight && h("p", { class: "note" }, "深夜3時までは、前の日の記録になります。"),
+    h("h1", { class: "sr" }, "ホーム"),
+    !nightKind(e) && prev && daysBetween(prev, t) >= 3 && welcomeBack(prev),
+    stepSection(prev, t),
 
-    prevText && prevStep(prevDay, prevText, day),
+    h("section", { class: "face", "aria-label": "航跡" },
+      h("div", { id: "track" }),
+      total > 0
+        ? h("div", { class: "face-head" },
+            h("p", { class: "face-total" }, "通算", h("span", { class: "mono", id: "total" }, String(total)), "夜"),
+            h("p", { class: "face-sub", id: "milestone" }, milestoneText(total)))
+        : h("div", { class: "face-head" }, h("p", { class: "face-sub", id: "milestone" }, "最初の1行で、ここから線が始まります。")),
+      profile.name.trim() && h("p", { class: "face-name", id: "face-name" }, profile.name)),
 
-    h("div", { class: "strip", id: "strip" }),
-    h("div", { class: "ledger" },
-      h("div", { class: "timer-line", id: "timer-line", hidden: entry.done }),
-      DAY_FIELDS.map((f, i) => editRow({
-        no: i + 1, id: `today-${f.key}`, label: f.label, ph: f.ph,
-        value: entry[f.key], locked: entry.done,
-        oninput: (v) => writeEntry(day, f.key, v),
-      }))),
+    h("div", { class: "weekline" },
+      sevenMarks(isoWeekKey(t)),
+      h("p", { class: "weekline-text", id: "week-line" }, "今週 ", mono(wk.dates.length), "夜・予備日 あと", mono(wk.reserveLeft))),
 
-    entry.done && entry.l4.trim() === "" &&
-      h("p", { class: "hint", role: "status" }, "4行目（明日の最初の一歩）だけは書いておくと、明日迷いません"),
-    h("div", { class: "actions" },
-      entry.done
-        ? button("btn", "書き直す", () => reopenDay(day), { id: "day-button" })
-        : button("btn btn-main", "今日の記録を閉じる", () => closeDay(day), { id: "day-button" })),
-    h("p", { class: "note closing" }, "1日抜けても大丈夫。次の日に戻れば十分です。"),
-    homeHint("home-hint-today"),
+    h("div", { class: "home-main" },
+      button("btn btn-wide" + (e.done ? "" : " btn-main"), label, () => go("debrief"), { id: "home-main" }),
+      profile.cue.trim() && h("p", { class: "note", id: "home-cue" }, `いつ書く：${profile.cue.trim()}`)),
+
+    h("div", { class: "home-foot" },
+      countdownLine(t),
+      purposeLink(t),
+      homeHint("home-hint")),
   ];
 }
 
-function countdown(exam, day) {
-  const left = daysBetween(day, exam.date);
-  return h("div", { class: "countdown" },
-    h("p", { class: "countdown-name" }, left === 0 ? exam.name : `${exam.name}まで`),
-    h("p", { class: "countdown-days" },
-      left === 0 ? "今日が本番の日です" : ["あと ", h("span", { class: "mono" }, String(left)), " 日"]));
+/* 3日以上あいたとき。日数は言わない */
+function welcomeBack(prev) {
+  const learned = recordedDates().filter((d) => d <= prev && filled(state.entries[d], "l2")).at(-1);
+  return h("section", { class: "back", id: "back" },
+    h("p", { class: "back-text" }, ["おかえり。", ["前回は", mono(dotsShort(prev)), "。"], "続きから。"].map((x) => h("span", { class: "phrase" }, x))),
+    learned === prev && h("p", { class: "back-memo note" }, `その日わかったこと：${state.entries[prev].l2.trim()}`));
 }
 
-/* 昨日の一歩：○×は「書いた日」の記録に付ける */
-function prevStep(prevDay, text, day) {
-  const isYesterday = daysBetween(prevDay, day) === 1;
-  const stampButton = (value, char, label) => {
-    const on = state.entries[prevDay].step === value;
-    return h("button", {
-      type: "button", class: "stamp-btn", id: `step-${value}`, "aria-pressed": String(on),
-      onclick: () => {
-        const e = state.entries[prevDay];
-        e.step = e.step === value ? null : value;    // もう一度押すと取り消し
-        e.savedAt = new Date().toISOString();
-        saveNow();
-        const box = document.getElementById("prev");
-        box.replaceWith(prevStep(prevDay, text, day));
-        document.getElementById(`step-${value}`).focus();
-      },
-    },
-      h("span", { class: "stamp" + (on ? ` is-${value}` : ""), "aria-hidden": "true" }, on ? char : ""),
-      label);
+/* 昨日の一歩：できた／まだ は「書いた日」の記録に付ける */
+function stepSection(prev, t) {
+  if (!prev || !filled(state.entries[prev], "l4")) return null;
+  const replied = ui.stepReply?.day === prev;
+  if (state.entries[prev].step !== null && !replied) return null;
+
+  const redraw = (focusId) => {
+    document.getElementById("step").replaceWith(stepSection(prev, t));
+    document.getElementById(focusId)?.focus({ preventScroll: true });
   };
-  return h("section", { class: "prev", id: "prev" },
-    h("div", null,
-      h("p", { class: "prev-label" }, isYesterday ? "昨日の一歩" : "前回の一歩",
-        h("span", { class: "mono" }, `${dotsShort(prevDay)} ${dowEn(prevDay)}`)),
-      h("p", { class: "prev-text" }, text)),
-    h("div", { class: "prev-stamps", role: "group", "aria-label": "この一歩をやれたか" },
-      stampButton("o", "済", "○ やれた"),
-      stampButton("x", "×", "× やれなかった")));
+  const answer = (value) => {
+    const e = state.entries[prev];
+    e.step = value;
+    e.savedAt = nowISO();
+    if (value === null && ui.stepReply?.moved) takeBackDraft(t);
+    ui.stepReply = value === null ? null : { day: prev, value, moved: false };
+    saveNow();
+    redraw(value === null ? "step-o" : "step-undo");
+  };
+
+  const head = [
+    h("p", { class: "step-label" }, daysBetween(prev, t) === 1 ? "昨日の一歩" : "前回の一歩", mono(`${dotsShort(prev)} ${dowEn(prev)}`)),
+    h("p", { class: "step-text" }, state.entries[prev].l4.trim()),
+  ];
+  if (!replied) {
+    return h("section", { class: "step", id: "step" }, head,
+      h("div", { class: "step-answer", role: "group", "aria-label": "この一歩は？" },
+        button("btn", [mark("fill"), "できた"], () => answer("o"), { id: "step-o" }),
+        button("btn", [mark("ring"), "まだ"], () => answer("x"), { id: "step-x" })));
+  }
+
+  const done = ui.stepReply.value === "o";
+  const canMove = !done && !filled(entryOf(t), "l4");
+  return h("section", { class: "step", id: "step" }, head,
+    h("div", { class: "step-reply", role: "status" },
+      mark(done ? "fill" : "ring"),
+      h("p", { id: "step-reply" }, done ? stepDoneText(prev, t) : "予定が大きすぎただけかもしれない。半分にするなら？"),
+      button("btn-text", "取り消す", () => answer(null), { id: "step-undo" })),
+    !done && (ui.stepReply.moved
+      ? h("p", { class: "note step-more", id: "step-moved" }, "今夜の一歩に入れた。書くときに直せます。")
+      : canMove && h("div", { class: "step-more" },
+          button("btn btn-compact", "小さくして今夜の一歩に入れる", () => {
+            putDraft(t, state.entries[prev].l4.trim());
+            ui.stepReply.moved = true;
+            redraw("home-main");
+          }, { id: "step-move" }))));
+}
+function stepDoneText(prev, t) {
+  const key = isoWeekKey(prev);
+  const { all, done } = stepCount(inWeek(recordedDates(), key));
+  const thisKey = isoWeekKey(t);
+  const when = key === thisKey ? "今週" : key === isoWeekKey(addDays(weekMonday(thisKey), -1)) ? "先週" : "";
+  return `一歩、できた。${when ? `${when}${all}のうち${done}。` : ""}`;
+}
+/* 今夜の④の下書き。もう閉じた夜なら、そのまま④に入れる */
+function putDraft(t, text) {
+  const e = (state.entries[t] ??= newEntry());
+  e[e.done ? "l4" : "l4Draft"] = text;
+  saveNow();
+}
+function takeBackDraft(t) {
+  if (state.entries[t]) state.entries[t].l4Draft = "";
 }
 
-function writeEntry(day, key, value) {
-  const e = (state.entries[day] ??= newEntry());
-  e[key] = value;
-  e.savedAt = new Date().toISOString();
-  saveSoon();
-  drawSerial();
+function countdownLine(t) {
+  const exam = state.profile.showCountdown && nextExam();
+  if (!exam) return null;
+  const left = daysBetween(t, exam.date);
+  return h("p", { class: "note", id: "countdown" }, left === 0
+    ? `今日が${exam.name}の日です。`
+    : [`${exam.name}まで `, mono(left), "日", left >= 7 && ["（ふり返り あと", mono(Math.floor(left / 7)), "回）"]]);
 }
 
-function closeDay(day) {
-  const e = (state.entries[day] ??= newEntry());
-  e.done = true;
-  e.savedAt = new Date().toISOString();
-  timerReset();
-  saveNow();
-  render({ keepScroll: true });
-  document.getElementById("day-button").focus({ preventScroll: true });
-}
-function reopenDay(day) {
-  const e = state.entries[day];
-  e.done = false;
-  e.savedAt = new Date().toISOString();
-  saveNow();
-  render({ keepScroll: true });
-  document.getElementById(e.l4.trim() ? "today-l1" : "today-l4").focus();
+/* 目的：最初の設定のあとと、書いて（たずねて）から30日以上たったときだけ */
+function purposeLink(t) {
+  const { text, savedAt, askedAt } = state.purpose;
+  if (!state.profile.setupDone) return null;
+  const last = [savedAt, askedAt].filter(Boolean).sort().at(-1);
+  if (last && daysBetween(logicalDate(new Date(last)), t) < 30) return null;
+  return h("a", {
+    class: "btn-text", id: "purpose-link", href: "#goal",
+    onclick: () => { state.purpose.askedAt = nowISO(); saveNow(); },
+  }, text.trim() ? "目的を見直す" : "目的を1行書いておく");
 }
 
 /* ==============================================================
-   G. 画面：記録
+   K. 画面：デブリーフィング（1画面に1つの問い）
    ============================================================== */
-const logUI = { open: null, editing: false };
+/* 前の記録日に書いた文（下書きや「もう一度」の札に使う） */
+const previousText = (day, key) => {
+  const d = recordedDates().filter((x) => x < day && filled(state.entries[x], key)).at(-1);
+  return d ? state.entries[d][key].trim() : "";
+};
+/* まだ保存していない下書き：④は預かった一歩、⑤は前回の文 */
+function draftFor(day, key) {
+  const e = entryOf(day);
+  if (filled(e, key) || ui.q.touched[key]) return "";
+  if (key === "l4") return e.l4Draft;
+  if (key === "l5") return previousText(day, "l5");
+  return "";
+}
 
-function viewLog() {
+function viewDebrief() {
+  const day = today();
+  if (entryOf(day).done) return viewTonight(day);
+
+  if (ui.q.day !== day) {
+    const firstEmpty = DAY_KEYS.findIndex((k) => !filled(entryOf(day), k));
+    ui.q = { day, at: firstEmpty === -1 ? 4 : firstEmpty, touched: {} };
+    if (timer.status !== "running" && timer.status !== "paused") timerReset();
+  }
+  if (timer.status === "idle") timerStart();
+
+  const i = ui.q.at;
+  const q = QUESTIONS[i];
+  const place = placeOf(i);
+  const areaId = `q-${q.key}`;
+  const areaValue = () => document.getElementById(areaId).value;
+
+  const move = (n) => {
+    if (n > 0) keepShown(day, q.key, areaValue());
+    flushSave();
+    ui.q.at = i + n;
+    render();
+    document.getElementById(`q-${QUESTIONS[i + n].key}`).focus();
+  };
+  const forward = () => {
+    if (i < 4) { move(1); return; }
+    finishAll(day, areaValue());
+  };
+
+  const chips = {
+    l1: () => SUBJECTS.map((name) => button("chip", name, () => setArea(areaId, addSubject(areaValue(), name)))),
+    l3: () => [button("chip", NOTHING, () => setArea(areaId, NOTHING))],
+    l4: () => previousText(day, "l4") && [button("chip", "前回の一歩をもう一度", () => setArea(areaId, previousText(day, "l4")))],
+  }[q.key]?.();
+  const short = i === 0 && button("btn btn-compact", "今日は1行だけで閉じる", () => finishShort(day), { id: "short-close", disabled: !filled(entryOf(day), "l1") });
+
+  return [
+    h("div", { class: "flow-head" },
+      h("p", { class: "flow-place", id: "place" }, h("b", null, place.name, " ", mono(place.at)), h("span", { class: "part" }, place.part)),
+      h("div", { class: "timer", id: "timer" }),
+      h("p", { class: "timer-message", id: "timer-message", role: "status" })),
+    questionBlock(q, {
+      id: areaId,
+      value: entryOf(day)[q.key] || draftFor(day, q.key),
+      chips,
+      oninput: (v) => {
+        ui.q.touched[q.key] = true;
+        writeEntry(day, q.key, v);
+        if (short) short.disabled = v.trim() === "";
+      },
+      onforward: forward,
+    }),
+    h("div", { class: "flow-nav" },
+      i > 0 && button("btn", "戻る", () => move(-1), { id: "q-back" }),
+      button("btn btn-main", i < 4 ? "次へ" : "明日はこれをやる", forward, { id: "q-next" })),
+    short && h("div", { class: "flow-short" }, short),
+    h("p", { class: "note after", id: "q-message", role: "status" },
+      new Date().getHours() < 3 ? "深夜3時までは、前の日の記録になります。" : ""),
+  ];
+}
+
+function questionBlock(q, { id, value, chips, oninput, onforward, extra = "" }) {
+  return h("div", { class: "question" },
+    h("label", { for: id }, h("span", { class: "phrase" }, q.ask), (extra || q.sub) && h("span", { class: "sub" }, extra || q.sub)),
+    q.note && h("p", { class: "note" }, q.note),
+    chips && h("div", { class: "chips" }, chips),
+    h("div", { class: "write" }, growArea({
+      id, ph: q.ph, value, rows: 3, oninput,
+      // 外付けのキーボードでは ⌘+Enter で先へ
+      onkeydown: (ev) => { if (ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); onforward(); } },
+    })));
+}
+/* 教科の札：末尾に「英語：」。中身を書く前に別の札を押したら入れかえる */
+function addSubject(text, name) {
+  const lines = text.replace(/\s+$/, "").split("\n");
+  if (lines.at(-1) === "" || SUBJECTS.some((x) => lines.at(-1) === `${x}：`)) lines.pop();
+  return [...lines, `${name}：`].join("\n");
+}
+/* 画面に出ていた文を確定する（下書きのままでも、次へ進んだら書いたものとする） */
+function keepShown(day, key, value) {
+  if (value.trim() !== "" || filled(entryOf(day), key)) writeEntry(day, key, value);
+}
+function finishAll(day, lastValue) {
+  const onlyDraft = !nightKind(entryOf(day)) && !ui.q.touched.l5;
+  if (onlyDraft || (!nightKind(entryOf(day)) && lastValue.trim() === "")) {
+    ui.q.at = 0;
+    render();
+    document.getElementById("q-message").textContent = "まだ何も書いていません。1行だけでも記録になります。";
+    document.getElementById("q-l1").focus();
+    return;
+  }
+  keepShown(day, "l5", lastValue);
+  finish(day);
+}
+function finishShort(day) {
+  if (filled(entryOf(day), "l4Draft") && !filled(entryOf(day), "l4")) writeEntry(day, "l4", entryOf(day).l4Draft);
+  finish(day);
+}
+
+/* 閉じる：記録を確定して、儀式の画面へ */
+function finish(day) {
+  const e = state.entries[day];
+  const total = recordedDates().length;
+  e.done = true;
+  e.l4Draft = "";
+  e.savedAt = nowISO();
+  timerReset();
+  saveNow();
+  if (state.profile.sound) playKey(lessMotion() ? 0 : .8);
+  ui.q.day = null;
+  ui.scene = { name: "rite", day, total, first: !state.profile.setupDone && total === 1 };
+  try { history.replaceState(null, "", "#home"); } catch { /* 使えない所では住所はそのまま */ }
+  render();
+  document.getElementById("rite-next").focus({ preventScroll: true });
+}
+
+/* 今夜の記録を見る・直す（閉じたあと） */
+function viewTonight(day) {
+  const e = entryOf(day);
+  return [
+    h("h1", null, "今夜の記録"),
+    h("p", { class: "note mono" }, `${dots(day)} ${dowEn(day)}`),
+    h("div", { class: "ledger after" }, QUESTIONS.map((q, i) => editRow({
+      no: i + 1, id: `tonight-${q.key}`, label: askText(q), ph: q.ph, value: e[q.key],
+      oninput: (v) => writeEntry(day, q.key, v),
+    }))),
+    h("p", { class: "note after" }, "直した内容は自動で保存されます。"),
+    h("div", { class: "actions" }, button("btn", "ホームへ", () => go("home"))),
+  ];
+}
+
+/* ==============================================================
+   L. 閉じる儀式と、最初の1回
+   ============================================================== */
+function viewRite() {
+  const { day, total, first } = ui.scene;
+  const e = entryOf(day);
+  const quote = first ? "" : milestoneQuote(total);
+  return [h("section", { class: "rite", id: "rite" },
+    h("div", { class: "face" }, h("div", { id: "rite-track" })),
+    h("div", { class: "rite-record", role: "status" },
+      dateStamp(day),
+      h("p", { id: "rite-record" },
+        h("span", { class: "phrase" }, "記録した。"), h("span", { class: "phrase" }, "通算", mono(total), "夜。"),
+        first && h("span", { class: "phrase" }, "節目の", mono(7), "夜まで、1つ進んだ。"))),
+    filled(e, "l4") && h("div", { class: "rite-next" },
+      h("p", { class: "rite-label" }, "明日の一歩"),
+      h("p", { class: "rite-step", id: "rite-step" }, e.l4.trim())),
+    !first && h("div", { class: "rite-fact" },
+      h("p", { id: "rite-fact" }, factText(day)),
+      quote && h("p", { class: "rite-milestone", id: "rite-milestone" }, quote)),
+    h("div", { class: "actions" },
+      button("btn btn-cover btn-wide", state.profile.setupDone ? "ホームへ" : "次へ", () => {
+        if (state.profile.setupDone) { go("home"); return; }
+        ui.scene = { name: "setup" };
+        render();
+        document.getElementById("view").focus({ preventScroll: true });
+      }, { id: "rite-next" })))];
+}
+
+/* 日付の丸印 */
+function dateStamp(day) {
+  return s("svg", { class: "date-stamp", viewBox: "0 0 88 88", role: "img", "aria-label": `${dots(day)} の日付印` },
+    s("circle", { cx: 44, cy: 44, r: 42, "stroke-width": 2.5 }),
+    s("circle", { cx: 44, cy: 44, r: 37.5, "stroke-width": 1 }),
+    s("path", { d: "M8 32H80M8 56H80", "stroke-width": 1.5 }),
+    s("text", { class: "mono", x: 44, y: 25, "font-size": 12 }, day.slice(0, 4)),
+    s("text", { class: "mono", x: 44, y: 51, "font-size": 20, "font-weight": 500 }, dotsShort(day)),
+    s("text", { class: "mono", x: 44, y: 71, "font-size": 12 }, dowEn(day)));
+}
+
+/* 事実の文：上から順に、当てはまるものを1つ */
+function factText(day) {
+  const wk = weekFacts(isoWeekKey(day));
+  const solved = recordedDates().filter((d) => state.entries[d].l3SolvedAt && logicalDate(new Date(state.entries[d].l3SolvedAt)) === day).length;
+  if (solved > 0) return `今夜、つまずき${solved}つを解決にした。`;
+  if (filled(state.entries[day], "l2")) return `今週わかったことが${wk.learned}つ増えた。`;
+  if (wk.step.all > 0) return `今週の一歩 ${wk.step.all}のうち${wk.step.done}。`;
+  return `今週の記録が${wk.dates.length}夜。`;        // 通算はすぐ上に出ているので、ここは今週の数にする
+}
+/* 節目の夜だけ：最初の夜に書いた1行 */
+function milestoneQuote(total) {
+  if (!MILESTONES.includes(total)) return "";
+  const first = state.entries[recordedDates()[0]];
+  const text = DAY_KEYS.map((k) => first[k].trim()).find(Boolean);
+  return `${total}夜。最初の夜の1行：『${text.split("\n")[0]}』`;
+}
+
+/* 小さな打鍵のような音。タップの中で始める */
+function playKey(delay) {
+  try {
+    const Ctx = window.AudioContext ?? window.webkitAudioContext;
+    const ctx = new Ctx();
+    ctx.resume?.();
+    const length = Math.floor(ctx.sampleRate * .045);
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * .14));
+    const source = ctx.createBufferSource();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    source.buffer = buffer;
+    filter.type = "bandpass";
+    filter.frequency.value = 1700;
+    gain.gain.value = .35;
+    source.connect(filter).connect(gain).connect(ctx.destination);
+    source.onended = () => ctx.close();
+    source.start(ctx.currentTime + delay);
+  } catch { /* 音が出せない端末では、何もしない */ }
+}
+
+/* 最初の1行。説明の画面は作らず、ここから始まる */
+function viewFirst() {
+  const day = today();
+  const id = "first-l1";
+  const save = button("btn btn-main", "記録する", () => finish(day), { id: "first-save", disabled: !filled(entryOf(day), "l1") });
+  return [
+    questionBlock(QUESTIONS[0], {
+      id, value: entryOf(day).l1, extra: "まず1行",
+      chips: SUBJECTS.map((name) => button("chip", name, () => setArea(id, addSubject(document.getElementById(id).value, name)))),
+      oninput: (v) => { writeEntry(day, "l1", v); save.disabled = v.trim() === ""; },
+      onforward: () => { if (!save.disabled) finish(day); },
+    }),
+    h("div", { class: "flow-nav" }, save),
+    homeHint("first-hint"),
+  ];
+}
+
+function viewSetup() {
+  return [
+    h("h1", null, "自分の物にする"),
+    h("p", { class: "note" }, "どれも飛ばせます。あとから「設定」で変えられます。"),
+    h("div", { class: "after" }, nameSetting(), coverSetting(), cueSetting()),
+    h("p", { class: "after" }, "記録はこのiPadの中だけ。家族にも送られません。"),
+    h("div", { class: "actions" }, button("btn btn-main btn-wide", "ホームへ", () => {
+      state.profile.setupDone = true;
+      saveNow();
+      go("home");
+    }, { id: "setup-done" })),
+  ];
+}
+
+/* ==============================================================
+   M. 画面：わかったこと帳
+   ============================================================== */
+const NOTES_FIRST = 15;     // 最初に出す数。残りはボタンで開く
+
+function viewNotes() {
+  const nu = ui.notes;
   const dates = recordedDates().reverse();
-  const t = today();
+  const learned = dates.filter((d) => filled(state.entries[d], "l2"));
+  const trips = dates.filter((d) => hasTrip(state.entries[d]));
+  const isSolved = (d) => state.entries[d].l3SolvedAt !== null;
+  const solved = trips.filter(isSolved);
+  /* 未解決を上に。いま押したばかりの行は、その場から動かさない */
+  const low = (d) => isSolved(d) && !nu.held.has(d);
+  const ordered = [...trips.filter((d) => !low(d)), ...trips.filter(low)];
 
-  /* 週ごとにまとめる（新しい週から） */
-  const weeks = new Map();
+  const page = (key, text) => h("button", {
+    type: "button", role: "tab", id: `page-${key}`, "aria-selected": String(nu.page === key), "aria-controls": "notes-page",
+    onclick: () => { nu.page = key; nu.all = false; nu.held.clear(); render({ keepScroll: true, focus: `page-${key}` }); },
+  }, text);
+
+  const list = nu.page === "learned" ? learned : ordered;
+  const shown = nu.all ? list : list.slice(0, NOTES_FIRST);
+  const emptyText = nu.page === "learned"
+    ? "「何がわかった？」に書いた1行が、日付つきでここに増えていきます。"
+    : "「どこでつまずいた？」に書いた1行がここに並び、わかった日に「解決」にできます。";
+
+  return [
+    h("h1", { class: "counts" },
+      h("span", null, "わかったこと", h("span", { class: "mono", id: "count-learned" }, String(learned.length))),
+      h("span", null, "つまずき", h("span", { class: "mono", id: "count-trips" }, String(trips.length)),
+        h("span", { class: "then" }, "→ 解決"), h("span", { class: "mono", id: "count-solved" }, String(solved.length)))),
+    h("div", { class: "pages", role: "tablist", "aria-label": "帳面の切り替え" }, page("learned", "わかったこと"), page("trips", "つまずき")),
+    h("div", { id: "notes-page", role: "tabpanel", "aria-labelledby": `page-${nu.page}` },
+      list.length === 0
+        ? h("div", { class: "empty" },
+            h("p", null, emptyText),
+            !entryOf(today()).done && h("div", { class: "actions" }, button("btn btn-main", "今夜のデブリーフィングを始める", () => go("debrief"))))
+        : h("ul", null, shown.map((d) => (nu.page === "learned" ? learnedRow(d) : tripRow(d)))),
+      shown.length < list.length && button("btn-text", `残り${list.length - shown.length}件を見る`, () => {
+        nu.all = true;
+        render({ keepScroll: true });
+      }, { id: "notes-more" })),
+    nightsTable(dates),
+  ];
+}
+const memoDate = (d) => h("span", { class: "mono" }, `${dotsShort(d)} ${dowEn(d)}`);
+const learnedRow = (d) => h("li", { class: "memo" }, memoDate(d), h("p", { class: "memo-text" }, state.entries[d].l2.trim()));
+
+const solvedStamp = (iso) => h("span", { class: "solved" }, "解決 ", mono(dotsShort(logicalDate(new Date(iso)))));
+function tripRow(d) {
+  const e = state.entries[d];
+  const set = (at) => {
+    e.l3SolvedAt = at;
+    ui.notes.held.add(d);
+    saveNow();
+    render({ keepScroll: true, focus: `solve-${d}` });
+  };
+  return h("li", { class: "memo" + (e.l3SolvedAt ? " is-solved" : "") },
+    memoDate(d), h("p", { class: "memo-text" }, e.l3.trim()),
+    h("div", { class: "memo-side" }, e.l3SolvedAt
+      ? [solvedStamp(e.l3SolvedAt), button("btn-text", "取り消す", () => set(null), { id: `solve-${d}` })]
+      : button("btn btn-compact", "解決にする", () => set(nowISO()), { id: `solve-${d}` })));
+}
+
+const stepText = ({ all, done }) => (all ? `・一歩 ${all}のうち${done}` : "");
+
+function nightsTable(dates) {
+  if (dates.length === 0) return null;
+  const t = today();
+  const weeks = new Map();                       // 週ごとにまとめる（新しい週から）
   for (const d of dates) {
     const key = isoWeekKey(d);
     if (!weeks.has(key)) weeks.set(key, []);
     weeks.get(key).push(d);
   }
-
-  return [
-    h("h1", null, "記録"),
-    h("p", { class: "note" }, dates.length
-      ? "行を押すと、その日の5行が開きます。「一歩」は、その日に書いた4行目を次の日にやれたかの印です。"
-      : "書いた日が、ここに1行ずつ並びます。「今日」の5行から始めてください。"),
-    h("div", { class: "ledger after-ledger" },
+  return h("section", { class: "block" },
+    h("h2", null, "これまでの夜"),
+    h("p", { class: "note" }, "行を押すと、その夜の5行が開きます。「一歩」は、その夜に決めた一歩を次の日にできたかの印です。"),
+    h("div", { class: "ledger" },
       h("table", { class: "log" },
         h("thead", null, h("tr", null,
           h("th", { class: "c-date", scope: "col" }, "年月日"),
           h("th", { class: "c-step", scope: "col" }, "一歩"),
           h("th", { scope: "col" }, "やったこと"))),
-        dates.length === 0 && sampleRow(t),
         [...weeks].map(([key, ds]) => h("tbody", null,
-          ds.flatMap((d) => logRows(d, t)),
-          h("tr", { class: "log-sum" }, h("td", { colspan: 3 },
-            h("div", { class: "sum-line mono" },
-              h("span", null, `${weekNo(key)} 計`),
-              h("span", null, `この週の○ ${countSteps(ds, "o")} / 記録 ${ds.length}日`)))))),
-        h("tfoot", null, h("tr", { class: "log-total" }, h("td", { colspan: 3 },
-          h("div", { class: "sum-line mono" },
-            h("span", null, "累計"),
-            h("span", null, `記録 ${dates.length}日 ・ ○ ${countSteps(dates, "o")}`))))))),
-  ];
+          ds.map((d) => logRows(d, t)),
+          h("tr", { class: "log-sum" }, h("td", { colspan: 3 }, h("div", { class: "sum-line mono" },
+            h("span", null, weekNo(key)), h("span", null, `この週 ${ds.length}夜${stepText(stepCount(ds))}`)))))),
+        h("tfoot", null, h("tr", { class: "log-total" }, h("td", { colspan: 3 }, h("div", { class: "sum-line mono" },
+          h("span", null, "通算"), h("span", null, `${dates.length}夜${stepText(stepCount(dates))}`))))))));
 }
 
-const dateCell = (d, t) => h("td", { class: "log-date mono" },
-  h("span", d === t ? { class: "is-today", title: "今日" } : null, dots(d)), h("span", { class: "dow" }, dowEn(d)));
-
-/* まだ1件もないときの見本（保存はしない） */
-const sampleRow = (t) => h("tbody", null, h("tr", null,
-  h("td", { class: "log-date mono" }, dots(addDays(t, -1)), h("span", { class: "dow" }, dowEn(addDays(t, -1)))),
-  h("td", { class: "c-step" }, mark("o")),
-  h("td", { class: "c-text" }, h("span", { class: "sample" }, h("span", { class: "tag" }, "見本"), "数学の過去問を大問2つ。英単語を100個"))));
-
 function logRows(d, t) {
+  const nu = ui.notes;
   const e = state.entries[d];
-  const open = logUI.open === d;
+  const open = nu.open === d;
   const toggle = () => {
     flushSave();
-    logUI.open = open ? null : d;
-    logUI.editing = false;
-    render({ keepScroll: true });
-    document.getElementById(`log-${d}`)?.focus({ preventScroll: true });
+    nu.open = open ? null : d;
+    nu.editing = false;
+    render({ keepScroll: true, focus: `log-${d}` });
   };
+  const firstLine = DAY_KEYS.map((k) => e[k].trim()).find(Boolean) ?? "";
   const row = h("tr", { class: "log-row", onclick: toggle },
-    dateCell(d, t),
-    h("td", { class: "c-step" }, mark(e.step)),
+    h("td", { class: "log-date mono" },
+      h("span", d === t ? { class: "is-today", title: "今日" } : null, dots(d)), h("span", { class: "dow" }, dowEn(d))),
+    h("td", { class: "c-step" }, stepMark(e.step)),
     h("td", { class: "c-text" },
       h("button", { type: "button", class: "log-open", id: `log-${d}`, "aria-expanded": String(open) },
-        h("span", { class: open ? "" : "clamp" }, e.l1.trim() || "（1行目は空欄）"))));
+        h("span", { class: open ? null : "clamp" }, firstLine))));
   if (!open) return [row];
 
-  const rows = DAY_FIELDS.map((f, i) => logUI.editing
-    ? editRow({ no: i + 1, id: `log-edit-${f.key}`, label: f.label, ph: f.ph, value: e[f.key], oninput: (v) => writeEntry(d, f.key, v) })
-    : readRow({ no: i + 1, label: f.label, value: e[f.key] }));
+  const rows = QUESTIONS.map((q, i) => (nu.editing
+    ? editRow({ no: i + 1, id: `log-edit-${q.key}`, label: askText(q), ph: q.ph, value: e[q.key], oninput: (v) => writeEntry(d, q.key, v) })
+    : readRow({ no: i + 1, label: askText(q), value: e[q.key] })));
   const switchEdit = (on) => {
     flushSave();
-    logUI.editing = on;
-    render({ keepScroll: true });
-    document.getElementById(on ? "log-edit-l1" : `log-${d}`)?.focus({ preventScroll: true });
+    nu.editing = on;
+    render({ keepScroll: true, focus: on ? "log-edit-l1" : `log-${d}` });
   };
   return [row, h("tr", null, h("td", { class: "log-detail", colspan: 3 },
     h("div", { class: "ledger" }, rows),
-    h("div", { class: "actions" }, logUI.editing
+    h("div", { class: "actions" }, nu.editing
       ? [button("btn", "書き直しを終える", () => switchEdit(false)), h("span", { class: "note" }, "書いた内容は自動で保存されます。")]
-      : button("btn", "この日を書き直す", () => switchEdit(true)))))];
+      : button("btn", "この夜を書き直す", () => switchEdit(true)))))];
 }
 
 /* ==============================================================
-   H. 画面：週の見直し
+   N. 画面：週のふり返り
    ============================================================== */
-let shownWeek = null;     // 見ている過去の週のキー。null は今週（保存はしない）
-
 function viewWeek() {
   const t = today();
   const thisKey = isoWeekKey(t);
-  const key = shownWeek ?? thisKey;
+  const key = ui.week ?? thisKey;
   const isThisWeek = key === thisKey;
+  const step = (n) => isoWeekKey(addDays(weekMonday(key), n * 7));
 
   /* 週を移る。今週より先へは進まない */
   const goWeek = (to, focusId) => {
-    shownWeek = to < thisKey ? to : null;
+    flushSave();
+    ui.week = to < thisKey ? to : null;
     render({ keepScroll: true });
     const target = document.getElementById(focusId);
     (target && !target.disabled ? target : document.getElementById("week-prev")).focus({ preventScroll: true });
   };
-  const step = (n) => isoWeekKey(addDays(weekMonday(key), n * 7));
-  const week = state.weeks[key] ?? newWeek();
-  const days = Array.from({ length: 7 }, (_, i) => addDays(weekMonday(key), i));
-  const stepOf = (d) => state.entries[d]?.step ?? null;
-  const o = days.filter((d) => stepOf(d) === "o").length;
-  const marked = days.filter((d) => stepOf(d) !== null).length;
 
-  const rowsFor = (fields, from) => fields.map((f, i) => editRow({
-    no: from + i, id: `week-${f.key}`, label: f.label, value: week[f.key],
+  const now = weekFacts(key);
+  const before = weekFacts(step(-1));
+  const week = state.weeks[key] ?? newWeek();
+  const purpose = state.purpose.text.trim();
+  const field = (k, label, no = null, ph = "") => editRow({
+    no, id: `week-${k}`, label, ph, value: week[k],
     oninput: (v) => {
       const w = (state.weeks[key] ??= newWeek());
-      w[f.key] = v;
-      w.savedAt = new Date().toISOString();
+      w[k] = v;
+      w.savedAt = nowISO();
       saveSoon();
     },
-  }));
-
-  const past = Object.keys(state.weeks)
-    .filter((k) => k < thisKey && k !== key && hasText(state.weeks[k], REASON_FIELDS)).sort().reverse();
+  });
+  const fact = (name, ...body) => h("div", { class: "fact" }, h("dt", null, name), h("dd", null, body));
+  const big = (n, id) => h("span", { class: "mono big", id }, String(n));
 
   return [
     h("div", { class: "week-head" },
-      h("h1", null, weekNo(key), " ", h("span", { class: "range" }, weekRange(key))),
+      h("h1", null, isThisWeek ? "今週" : weekNo(key), " ", h("span", { class: "range" }, weekRange(key))),
       h("div", { class: "week-nav" },
         button("btn btn-compact", "前の週", () => goWeek(step(-1), "week-prev"), { id: "week-prev" }),
         button("btn btn-compact", "次の週", () => goWeek(step(1), "week-next"), { id: "week-next", disabled: isThisWeek }))),
-    h("div", { class: "week-sub" },
-      h("p", { class: "note" }, "週に1回、10分"),
-      !isThisWeek && h("a", {
-        class: "btn-text", id: "week-back", href: "#week",
-        onclick: (ev) => { ev.preventDefault(); goWeek(thisKey, "week-prev"); },
-      }, "今週に戻る")),
 
-    h("section", { class: "score" },
-      h("p", { class: "note" }, `${isThisWeek ? "今週" : "この週"}、「明日の最初の一歩」をやれた日`),
-      h("p", { class: "score-num mono" }, `${o} / ${marked}`),
-      h("ul", { class: "seven" }, days.map((d) => h("li", null,
-        h("span", { class: "dow mono" + (d === t ? " is-today" : "") }, dowEn(d)), mark(stepOf(d))))),
-      h("p", { class: "note after-ledger" }, "左が○の日数、右が○×を付けた日数です。印は、その一歩を書いた日の所に付きます。")),
-
-    h("section", { class: "block" },
-      h("h2", null, isThisWeek ? "今週をふり返る" : "この週をふり返る"),
-      h("div", { class: "ledger" }, rowsFor(WEEK_FIELDS, 1))),
-
-    h("section", { class: "block" },
-      h("h2", null, "口述試験・面接に向けて（3行）"),
-      h("div", { class: "ledger" }, rowsFor(REASON_FIELDS, 3)),
-      h("p", { class: "note after-ledger" }, "丸暗記の文を作るためではなく、考えをはっきりさせるための行です。")),
+    h("dl", { class: "facts" },
+      fact("記録した夜",
+        h("div", { class: "fact-line" },
+          h("p", null, big(now.dates.length, "week-nights"), "夜"),
+          h("p", { class: "note", id: "week-reserve" }, isThisWeek ? ["予備日 あと", mono(now.reserveLeft)] : ["予備日 ", mono(now.reserve.length), "つ"]),
+          before.dates.length > 0 && h("p", { class: "note", id: "week-compare" },
+            isThisWeek ? "先週 " : "前の週 ", mono(before.dates.length), "夜 → ", isThisWeek ? "今週 " : "この週 ", mono(now.dates.length), "夜")),
+        sevenMarks(key)),
+      fact("一歩", now.step.all
+        ? h("p", { id: "week-step" }, "「できた」", mono(now.step.all), "のうち", big(now.step.done))
+        : h("p", { class: "note", id: "week-step" }, "次の日に「できた」「まだ」を押すと、ここに数が出ます。")),
+      fact("わかったこと", h("p", { id: "week-learned" }, big(now.learned), "つ増えた")),
+      fact("つまずき", now.trips.length
+        ? h("ul", { id: "week-trips" }, now.trips.map((d) => {
+            const e = state.entries[d];
+            return h("li", { class: "trip" + (e.l3SolvedAt ? " is-solved" : "") }, h("span", null, e.l3.trim()), e.l3SolvedAt && solvedStamp(e.l3SolvedAt));
+          }))
+        : h("p", { class: "note" }, "この週は、書いたつまずきがありません。"))),
 
     h("section", { class: "block" },
-      h("h2", null, "これまでの3行"),
-      past.length === 0
-        ? h("p", { class: "note" }, "まだありません。次の週から、書いた3行がここに新しい順に並びます。")
-        : h("ul", { class: "past" }, past.map((k) => h("li", null,
-            h("p", { class: "mono note" }, `${k.slice(0, 4)}年 ${weekNo(k)}  ${weekRange(k)}`),
-            h("dl", null, REASON_FIELDS.filter((f) => state.weeks[k][f.key].trim()).flatMap((f) =>
-              [h("dt", null, f.label), h("dd", null, state.weeks[k][f.key])])))))),
+      h("h2", null, isThisWeek ? "次の週へ" : "この週に決めたこと"),
+      purpose
+        ? h("p", { class: "quote", id: "week-purpose" }, purpose)
+        : h("p", { class: "note" }, h("a", { class: "btn-text", href: "#goal" }, "目的を1行書いておくと、ここに出ます")),
+      h("div", { class: "ledger" },
+        field("move", purpose ? "そのための今週の一手" : "今週の一手"),
+        field("change", "来週、変えることを1つ"))),
 
-    backupIsOld() && h("p", { class: "block" }, h("a", { class: "btn-text", href: "#data" }, "バックアップを取る（データへ）")),
+    h("section", { class: "block" }, reasonsBox(key, thisKey, field)),
+    !isThisWeek && h("p", { class: "after" }, h("a", {
+      class: "btn-text", id: "week-back", href: "#week",
+      onclick: (ev) => { ev.preventDefault(); goWeek(thisKey, "week-prev"); },
+    }, "今週に戻る")),
+    backupIsOld() && h("p", { class: "after" }, h("a", { class: "btn-text", href: "#data" }, "バックアップを取る（設定へ）")),
   ];
 }
 
+/* 志望理由を書きためる（任意。畳んである） */
+function reasonsBox(key, thisKey, field) {
+  const past = Object.keys(state.weeks)
+    .filter((k) => k < thisKey && k !== key && REASON_FIELDS.some((f) => state.weeks[k][f.key].trim())).sort().reverse();
+  return h("details", { id: "reasons" },
+    h("summary", null, "志望理由を書きためる（面接や口述がある人向け）"),
+    h("div", { class: "details-body" },
+      h("div", { class: "ledger" }, REASON_FIELDS.map((f, i) => field(f.key, f.label, i + 1))),
+      h("p", { class: "note after" }, "丸暗記の文を作るためではなく、考えをはっきりさせるための行です。"),
+      h("h3", null, "これまでの3行"),
+      past.length === 0
+        ? h("p", { class: "note" }, "次の週から、書いた3行がここに新しい順に並びます。")
+        : h("ul", { class: "past" }, past.map((k) => h("li", null,
+            h("p", { class: "mono note" }, `${k.slice(0, 4)}年 ${weekNo(k)}  ${weekRange(k)}`),
+            h("dl", null, REASON_FIELDS.filter((f) => state.weeks[k][f.key].trim()).map((f) =>
+              [h("dt", null, f.label), h("dd", null, state.weeks[k][f.key])])))))));
+}
+
 /* ==============================================================
-   I. 画面：目標
+   O. 画面：目標
    ============================================================== */
 function viewGoal() {
   const name = h("input", { id: "exam-name", type: "text", autocomplete: "off", enterkeyhint: "next" });
@@ -1338,12 +2021,19 @@ function viewGoal() {
     }
     state.exams.push({ id: newId(), name: n, date: date.value });
     saveNow();
-    render({ keepScroll: true });
-    document.getElementById("exam-name").focus({ preventScroll: true });
+    render({ keepScroll: true, focus: "exam-name" });
   };
 
   return [
     h("h1", null, "目標"),
+    h("section", { class: "block" },
+      h("h2", null, "目的"),
+      h("div", { class: "ledger" }, editRow({
+        id: "purpose", label: PURPOSE_ASK, value: state.purpose.text,
+        oninput: (v) => { state.purpose.text = v; state.purpose.savedAt = nowISO(); saveSoon(); },
+      })),
+      h("p", { class: "note after" }, "空欄のままでもかまいません。書いた文は、週のふり返りにそのまま出ます。")),
+
     h("section", { class: "block" },
       h("h2", null, "本番の日"),
       examList(),
@@ -1351,32 +2041,26 @@ function viewGoal() {
         h("div", { class: "add" },
           h("div", { class: "field" }, h("label", { for: "exam-name" }, "試験名"), name),
           h("div", { class: "field field-date" }, h("label", { for: "exam-date" }, "日付"), date),
-          h("div", { class: "choices", role: "group", "aria-label": "試験名の候補" },
-            EXAM_CHOICES.map((c) => button("btn-text", c, () => { name.value = c; error.hidden = true; })))),
+          h("div", { class: "chips", role: "group", "aria-label": "試験名の候補" },
+            EXAM_CHOICES.map((c) => button("chip", c, () => { name.value = c; error.hidden = true; })))),
         error,
         h("div", { class: "actions" }, h("button", { type: "submit", class: "btn btn-main" }, "本番の日を追加する"))),
-      h("p", { class: "note after-ledger" }, "日程は年度で変わります。受ける年の受験要項で確かめて入れてください。")),
+      h("p", { class: "note after" }, "日程は年度で変わります。受ける年の受験要項で確かめて入れてください。登録しなくても使えます。")),
 
     h("section", { class: "block" },
       h("h2", null, "本番までの目標（最初に1回、10分）"),
       h("div", { class: "ledger" }, GOAL_FIELDS.map((f, i) => editRow({
         no: i + 1, id: `goal-${f.key}`, label: f.label, ph: f.ph, value: state.goal[f.key],
-        oninput: (v) => {
-          state.goal[f.key] = v;
-          state.goal.savedAt = new Date().toISOString();
-          saveSoon();
-        },
+        oninput: (v) => { state.goal[f.key] = v; state.goal.savedAt = nowISO(); saveSoon(); },
       }))),
-      h("p", { class: "note after-ledger" }, "合格した場面を思い描くだけで終わらせず、3と4まで書くのが大事です。")),
+      h("p", { class: "note after" }, "合格した場面を思い描くだけで終わらせず、3と4まで書くのが大事です。")),
   ];
 }
 
 function examList() {
   const t = today();
   const list = [...state.exams].sort((a, b) => a.date.localeCompare(b.date));
-  if (list.length === 0) {
-    return h("ul", { class: "exams" }, h("li", { class: "none" }, "まだ登録がありません"));
-  }
+  if (list.length === 0) return h("ul", { class: "exams" }, h("li", { class: "none" }, "まだ登録がありません"));
   return h("ul", { class: "exams" }, list.map((x) => {
     const left = daysBetween(t, x.date);
     return h("li", null,
@@ -1393,43 +2077,87 @@ function examList() {
 }
 
 /* ==============================================================
-   J. 画面：データ
+   P. 画面：設定とデータ
    ============================================================== */
-const REASONS = [
-  ["2 今日わかったこと（何も見ずに）", "10種類の勉強法を比べた研究で、自分でテストする方法は最も高い評価でした。だから、見ずに書きます。",
-    "https://www.psychologicalscience.org/news/releases/which-study-strategies-make-the-grade.html", "出典：Association for Psychological Science（英語）"],
-  ["4 明日の最初の一歩", "良い結果を思い描いた学生より、勉強の進め方を思い描いた学生のほうが、点が良くなりました。",
-    "https://journals.sagepub.com/doi/10.1177/0146167299025002010", "出典：SAGE Journals の論文（英語）"],
-  ["5 もし〜なら、〜する", "いつ何をするかを先に決めておくと、実行する割合が上がります。94件の検証のまとめです。",
-    "https://kops.uni-konstanz.de/entities/publication/2e749bfb-8533-437c-8203-7e788c910c5f", "出典：コンスタンツ大学の論文庫（英語）"],
-  ["○×と週の見直し", "進み具合を記録すると、目標の達成が増えます。138の研究のまとめです。",
-    "https://eprints.whiterose.ac.uk/id/eprint/87431/", "出典：White Rose Research Online（英語）"],
-  ["3 つまずいた所と、目標の「邪魔と対策」", "理想を思い描くだけだと、活力が下がった実験があります。邪魔と対策をセットで書く方法は、研究のまとめがあります。",
-    "https://researchonline.lse.ac.uk/id/eprint/46284", "出典：活力が下がった実験（LSE Research Online、英語）",
-    "https://pmc.ncbi.nlm.nih.gov/articles/PMC8149892/", "出典：邪魔と対策のまとめ（PubMed Central、英語）"],
+function setProfile(key, value, focus) {
+  state.profile[key] = value;
+  saveNow();
+  applyLook();
+  render({ keepScroll: true, focus });
+}
+const typeProfile = (key) => (ev) => { state.profile[key] = ev.target.value; saveSoon(); };
+
+const nameSetting = () => h("div", { class: "setting" },
+  h("div", { class: "field" }, h("label", { for: "set-name" }, "表示名（空欄でもかまいません）"),
+    h("input", { id: "set-name", type: "text", maxlength: 20, autocomplete: "off", value: state.profile.name, oninput: typeProfile("name") })));
+
+const coverSetting = () => h("div", { class: "setting" },
+  h("p", { class: "setting-name" }, "表紙の色"),
+  h("div", { class: "covers", role: "group", "aria-label": "表紙の色" }, COVERS.map((c) =>
+    h("button", { type: "button", class: "cover-btn", id: `cover-${c}`, "aria-pressed": String(state.profile.cover === c), onclick: () => setProfile("cover", c, `cover-${c}`) },
+      h("span", { class: "cover-chip", style: `background: var(--c-${c})`, "aria-hidden": "true" },
+        s("svg", { viewBox: "0 0 64 40" }, s("path", { d: "M8 30L24 24L38 15M46 15L56 8" }))),
+      COVER_NAMES[c]))));
+
+const cueSetting = () => h("div", { class: "setting" },
+  h("p", { class: "setting-name" }, "いつ書く？"),
+  chooser("書くきっかけの候補", CUE_CHOICES.map((c) => [c, c]), state.profile.cue,
+    (v) => setProfile("cue", state.profile.cue === v ? "" : v, `cue-${CUE_CHOICES.indexOf(v)}`), "cue"),
+  h("div", { class: "field" }, h("label", { for: "set-cue" }, "自分で書く"),
+    h("input", { id: "set-cue", type: "text", maxlength: 30, autocomplete: "off", value: state.profile.cue, oninput: typeProfile("cue") })));
+
+const onOff = (key, label, note) => h("div", { class: "setting" },
+  h("p", { class: "setting-name" }, label),
+  chooser(label, [[false, "オフ"], [true, "オン"]], state.profile[key], (v) => setProfile(key, v, `set-${key}-${v ? 1 : 0}`), `set-${key}`),
+  h("p", { class: "note" }, note));
+
+const REMINDER_STEPS = [
+  "iPadの「リマインダー」を開き、「新規リマインダー」を押します。",
+  "文面を「ホーム画面の航跡を開く」にします。",
+  "「詳細」を開き、「日付」と「時刻」をオンにして、書く時刻を選びます。",
+  "「繰り返し」を「毎日」にして、「追加」を押します。",
 ];
 
 const HOW_TO = [
   "書くのは5分でやめます。途中でもかまいません。",
   "きれいに書かなくて大丈夫です。自分が読めれば十分です。",
-  "1日抜けても大丈夫です。次の日に戻れば続きになります。",
-  "不安や反省は長々と書かないでおきます。書くなら、最後は4行目（明日の最初の一歩）で終えます。",
-  "不安で眠れない日や食べられない日が続くときは、ノートではなく、家族や先生に話してください。",
+  "忙しい夜は、1行だけで閉じます。それも1夜の記録です。",
+  "1日抜けても大丈夫です。週に2つまで「予備日」が自動で当たり、通算は減りません。",
+  "不安や反省は長々と書かないでおきます。書くなら、最後は「明日、最初に何をする？」で終えます。",
+  "不安で眠れない日や食べられない日が続くときは、このアプリではなく、家族や先生に話してください。",
   "合わないと思ったら、やめてかまいません。",
-  "「書けば受かる」方法ではありません。明日やることを決めて、やれたかを確かめる方法です。",
+  "「書けば受かる」方法ではありません。明日やることを決めて、できたかを確かめる方法です。",
 ];
 
-let dataFlash = "";       // 置きかえのあとに出す一言
+const REASONS = [
+  ["何も見ずに書く", "10種類の勉強法を比べた研究で、自分でテストする方法は最も高い評価でした。だから、見ずに書きます。",
+    ["https://www.psychologicalscience.org/news/releases/which-study-strategies-make-the-grade.html", "出典：Association for Psychological Science（英語）"]],
+  ["明日の最初の一歩", "良い結果を思い描いた学生より、勉強の進め方を思い描いた学生のほうが、点が良くなりました。",
+    ["https://journals.sagepub.com/doi/10.1177/0146167299025002010", "出典：SAGE Journals の論文（英語）"]],
+  ["もし◯◯なら、どうする", "いつ何をするかを先に決めておくと、実行する割合が上がります。94件の検証のまとめです。",
+    ["https://kops.uni-konstanz.de/entities/publication/2e749bfb-8533-437c-8203-7e788c910c5f", "出典：コンスタンツ大学の論文庫（英語）"]],
+  ["「できた」「まだ」と週のふり返り", "進み具合を記録すると、目標の達成が増えます。138の研究のまとめです。",
+    ["https://eprints.whiterose.ac.uk/id/eprint/87431/", "出典：White Rose Research Online（英語）"]],
+  ["つまずいた所と、目標の「邪魔と対策」", "理想を思い描くだけだと、活力が下がった実験があります。邪魔と対策をセットで書く方法は、研究のまとめがあります。",
+    ["https://researchonline.lse.ac.uk/id/eprint/46284", "出典：活力が下がった実験（LSE Research Online、英語）"],
+    ["https://pmc.ncbi.nlm.nih.gov/articles/PMC8149892/", "出典：邪魔と対策のまとめ（PubMed Central、英語）"]],
+  ["減らない通算と、予備日", "途切れた記録を見せられると、やる気が落ちるという研究があります。先に予備の枠があると、うまくいかなかった翌日に戻りやすいという実験もあります。",
+    ["https://udspace.udel.edu/items/42ce576b-8e1f-429a-8541-e29e48dbcfbb", "出典：途切れた記録の研究（デラウェア大学、英語）"],
+    ["https://anderson-review.ucla.edu/wp-content/uploads/2021/03/Sharif-Shu_EmergencyReserveFailure_OBHDP2019.pdf", "出典：予備の枠の実験（UCLA Anderson Review、英語）"]],
+  ["1日抜けても大丈夫", "習慣ができていく途中で1回抜けても、定着への影響はほとんど見られませんでした。",
+    ["https://core.ac.uk/download/70653523.pdf", "出典：習慣づくりの研究（CORE、英語）"]],
+  ["ほめ言葉より、事実", "予告つきの報酬は、自分からやりたい気持ちを下げるというまとめがあります。だから、点数やごほうびは付けていません。",
+    ["https://www.selfdeterminationtheory.org/SDT/documents/2001_DeciKoestnerRyan.pdf", "出典：報酬とやる気の研究のまとめ（英語）"]],
+];
 
 function statusLine() {
-  const n = recordedDates().length;
   let last = "まだありません";
   if (state.lastBackupAt) {
     const d = logicalDate(new Date(state.lastBackupAt));
     const ago = daysBetween(d, today());
     last = `${dots(d)}（${ago <= 0 ? "今日" : `${ago}日前`}）`;
   }
-  return `記録 ${n}日分 ・ 最後のバックアップ ${last}`;
+  return `記録 ${recordedDates().length}夜ぶん ・ 最後のバックアップ ${last}`;
 }
 
 /* 直近7日分を読みやすい文章にする */
@@ -1438,20 +2166,21 @@ function weekAsText() {
   const from = addDays(t, -6);
   const dates = recordedDates().filter((d) => d >= from && d <= t);
   if (dates.length === 0) return "";
-  const parts = [`5分ログブック  ${dots(from)} – ${dots(t)}`];
+  const parts = [`航跡  ${dots(from)} – ${dots(t)}`];
   for (const d of dates) {
     const e = state.entries[d];
-    const lines = [`【${dots(d)} ${dowJa(d)}】`];
-    DAY_FIELDS.forEach((f, i) => { if (e[f.key].trim()) lines.push(`${i + 1} ${f.label}：${e[f.key].trim()}`); });
-    if (e.step) lines.push(`この一歩を次の日にやれたか：${e.step === "o" ? "○" : "×"}`);
+    const lines = [`【${dots(d)} ${dowJa(d)}曜日】`];
+    QUESTIONS.forEach((q, i) => { if (filled(e, q.key)) lines.push(`${i + 1} ${askText(q)}\n${e[q.key].trim()}`); });
+    if (e.step) lines.push(`この一歩：${e.step === "o" ? "できた" : "まだ"}`);
+    if (e.l3SolvedAt) lines.push(`つまずき：${dotsShort(logicalDate(new Date(e.l3SolvedAt)))} に解決`);
     parts.push(lines.join("\n"));
   }
   return parts.join("\n\n");
 }
 
 function viewData() {
-  const status = h("p", { class: "mono", id: "data-status" }, statusLine());
-  const message = h("p", { class: "message", role: "status", hidden: true });
+  const status = h("p", { class: "mono note", id: "data-status" }, statusLine());
+  const message = h("p", { class: "message", id: "copy-message", role: "status", hidden: true });
   const manual = h("textarea", { id: "copy-manual", class: "paste", readonly: true, hidden: true, "aria-label": "コピーする文字" });
   const say = (text) => { message.textContent = text; message.hidden = false; };
 
@@ -1472,9 +2201,8 @@ function viewData() {
       };
     }
   };
-
   const copyBackup = () => {
-    const at = new Date().toISOString();
+    const at = nowISO();
     copy(JSON.stringify({ ...state, lastBackupAt: at }), () => {
       state.lastBackupAt = at;
       saveNow();
@@ -1489,8 +2217,8 @@ function viewData() {
   };
 
   const paste = h("textarea", { id: "restore-text", class: "paste", autocapitalize: "off", autocomplete: "off", spellcheck: "false" });
-  const restoreMsg = h("p", { class: "message", id: "restore-message", role: "status", hidden: !dataFlash }, dataFlash);
-  dataFlash = "";
+  const restoreMsg = h("p", { class: "message", id: "restore-message", role: "status", hidden: !ui.dataFlash }, ui.dataFlash);
+  ui.dataFlash = "";
   const restore = async () => {
     let raw = null;
     try { raw = JSON.parse(paste.value.trim()); } catch { /* 下で扱う */ }
@@ -1503,29 +2231,49 @@ function viewData() {
     restoreMsg.hidden = true;
     if (!await ask("今の記録を、貼った内容で置きかえます。よろしいですか？", "置きかえる")) return;
     state = normalize(raw);
-    logUI.open = null;
+    ui.stepReply = null;
+    ui.q.day = null;
     saveNow();
-    dataFlash = `置きかえました。記録は${recordedDates().length}日分です。`;
+    applyLook();
+    ui.dataFlash = `置きかえました。記録は${recordedDates().length}夜ぶんです。`;
     render({ keepScroll: true });
   };
 
   return [
-    h("h1", null, "データ"),
-    h("div", { class: "status-lines" },
-      h("p", null, "記録はこの端末の中だけに保存されます。ほかの人からは見えません。"),
+    h("h1", null, "設定"),
+    h("p", { class: "promise after", id: "promise" }, PROMISE),
+    homeHint("data-hint"),
+
+    h("section", { class: "block" },
+      h("h2", null, "自分の物にする"),
+      nameSetting(), coverSetting(),
+      h("div", { class: "setting" }, h("p", { class: "setting-name" }, "配色"),
+        chooser("配色", THEMES.map((v) => [v, THEME_NAMES[v]]), state.profile.theme, (v) => setProfile("theme", v, `theme-${THEMES.indexOf(v)}`), "theme"),
+        h("p", { class: "note" }, "「自動」は、iPadの明るい・暗いの設定に合わせます。")),
+      cueSetting(),
+      onOff("sound", "音", "オンにすると、記録を閉じたときに小さな音が1回鳴ります。"),
+      onOff("showCountdown", "残り日数を出す", "オンにすると、「目標」に入れた次の本番までの日数が、ホームに小さく出ます。")),
+
+    h("section", { class: "block" },
+      h("h2", null, "毎晩のきっかけを作る"),
+      h("p", { class: "note" }, "iPadのリマインダーで、毎日くり返す知らせを作れます。"),
+      h("ol", { class: "plain-list numbered" }, REMINDER_STEPS.map((x, i) => h("li", null, h("span", { class: "mono", "aria-hidden": "true" }, String(i + 1)), h("span", null, x)))),
+      h("p", { class: "note after" }, "文面は「ホーム画面の航跡を開く」にしてください。ここにアプリのアドレスを貼ると、Safariで開いてしまい、記録が別の場所に保存されます。")),
+
+    h("section", { class: "block" },
+      h("h2", null, "バックアップ"),
       status,
-      homeHint("home-hint-data")),
-    h("div", { class: "actions" },
-      button("btn btn-main", "バックアップをコピー", copyBackup),
-      button("btn", "文章でコピー", copyText)),
-    message, manual,
-    h("p", { class: "note after-ledger" }, "「文章でコピー」は、直近7日分を読みやすい文章にします。自分で見返すときや、人に見せるときに使えます。"),
+      h("div", { class: "actions" },
+        button("btn btn-main", "バックアップをコピー", copyBackup, { id: "copy-backup" }),
+        button("btn", "文章でコピー", copyText, { id: "copy-text" })),
+      message, manual,
+      h("p", { class: "note after" }, "「文章でコピー」は、直近7日分を読みやすい文章にします。自分で見返すときや、人に見せるときに使えます。")),
 
     h("section", { class: "block" },
       h("h2", null, "バックアップから戻す"),
       h("label", { class: "note", for: "restore-text" }, "コピーしておいたバックアップの文字を、ここに貼ります。"),
       paste, restoreMsg,
-      h("div", { class: "actions" }, button("btn", "戻す", restore))),
+      h("div", { class: "actions" }, button("btn", "戻す", restore, { id: "restore" }))),
 
     h("section", { class: "block" },
       h("h2", null, "使い方"),
@@ -1533,38 +2281,110 @@ function viewData() {
 
     h("section", { class: "block" },
       h("h2", null, "この形の理由"),
-      h("dl", { class: "reasons" }, REASONS.map(([title, text, url, source, url2, source2]) => h("div", { class: "reason" },
-        h("dt", null, title), h("dd", null, text), h("dd", null, h("a", { href: url }, source)),
-        url2 && h("dd", null, h("a", { href: url2 }, source2))))),
-      h("p", { class: "note after-ledger" }, "どれも平均するとそうなったという結果で、全員に同じ効果が出るわけではありません。")),
+      h("dl", { class: "reasons" }, REASONS.map(([title, text, ...sources]) => h("div", { class: "reason" },
+        h("dt", null, title), h("dd", null, text), sources.map(([url, name]) => h("dd", null, h("a", { href: url }, name)))))),
+      h("p", { class: "note after" }, "どれも平均するとそうなったという結果で、全員に同じ効果が出るわけではありません。")),
   ];
 }
 
 /* ==============================================================
-   K. 画面の切り替えと起動
+   Q. 見た目の反映・画面の切り替え・起動
    ============================================================== */
-const VIEWS = { today: viewToday, log: viewLog, week: viewWeek, goal: viewGoal, data: viewData };
-const currentView = () => {
-  const name = location.hash.slice(1);
-  return Object.hasOwn(VIEWS, name) ? name : "today";
-};
+const hostTheme = document.documentElement.getAttribute("data-theme");   // 埋め込み先が決めた配色
 
-function drawSerial() {
-  document.getElementById("serial").textContent = `No. ${String(recordedDates().length).padStart(4, "0")}`;
+function applyLook() {
+  const root = document.documentElement;
+  const { theme, cover } = state.profile;
+  const wanted = theme === "auto" ? hostTheme : theme;
+  if (wanted) root.setAttribute("data-theme", wanted);
+  else root.removeAttribute("data-theme");
+  root.setAttribute("data-cover", cover);
+  updateThemeColor();
+}
+/* iPadの上端の色を、表紙の色にそろえる */
+function updateThemeColor() {
+  const color = getComputedStyle(document.querySelector(".top")).backgroundColor;
+  document.getElementById("theme-color").setAttribute("content", color);
 }
 
-function render({ keepScroll = false } = {}) {
+const VIEWS = { home: viewHome, debrief: viewDebrief, notes: viewNotes, week: viewWeek, goal: viewGoal, data: viewData };
+const OLD_NAMES = { today: "home", log: "notes" };                       // 第1版の画面の名前
+function currentView() {
+  const name = location.hash.slice(1);
+  const known = OLD_NAMES[name] ?? name;
+  return Object.hasOwn(VIEWS, known) ? known : "home";
+}
+/* いま出すべき画面：[名前, 組み立てる関数, 画面の種類] */
+function pickView() {
+  if (ui.scene?.name === "rite") return ["rite", viewRite, "cover"];
+  if (ui.scene?.name === "setup") return ["setup", viewSetup, "flow"];
   const name = currentView();
+  if (name === "home" && isFirstTime()) return ["first", viewFirst, "flow"];
+  return [name, VIEWS[name], name === "debrief" ? "flow" : "page"];
+}
+
+let shownDay = null;      // いま画面に出している「今日」
+let shownView = null;
+
+/* 画面を移る。タップの中で描きかえるので、iPadでも入力欄にすぐ入れる */
+function go(name) {
+  flushSave();
+  try { history.pushState(null, "", `#${name}`); } catch { location.hash = name; }
+  leaveView();
+  render();
+  if (name === "debrief") document.querySelector(".write textarea")?.focus();
+  else document.getElementById("view").focus({ preventScroll: true });
+}
+function leaveView() {
+  if (shownView === "first") ui.leftFirst = true;
+  ui.scene = null;
+  ui.week = null;
+  Object.assign(ui.notes, { all: false, open: null, editing: false });
+  ui.notes.held.clear();
+}
+
+function render({ keepScroll = false, focus = null } = {}) {
   const y = window.scrollY;
+  const [name, view, mode] = pickView();
   shownDay = today();
-  document.getElementById("view").replaceChildren(...VIEWS[name]().flat().filter(Boolean));
-  if (name === "today") drawStrip(false);
+  shownView = name;
+  document.body.dataset.mode = mode;
+  document.getElementById("view").replaceChildren(...view().flat(3).filter(Boolean));
+  drawChrome(name, mode);
+  drawTimer();
+  drawFigures(true);
+  window.scrollTo(0, keepScroll ? y : 0);
+  if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
+}
+
+function drawChrome(name, mode) {
   for (const a of document.querySelectorAll(".tabs a")) {
     if (a.hash === `#${name}`) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-  drawSerial();
-  window.scrollTo(0, keepScroll ? y : 0);
+  document.getElementById("top-date").textContent = `${dotsShort(shownDay)} ${dowEn(shownDay)}`;
+  /* 問いの途中は「ホームへ」。最初の1行の画面では、バックアップを戻せるよう「設定」のまま */
+  const link = document.getElementById("top-link");
+  const toHome = name === "debrief";
+  link.hidden = mode === "cover" || name === "setup";
+  link.textContent = toHome ? "ホームへ" : "設定";
+  link.setAttribute("href", toHome ? "#home" : "#data");
+  if (name === "data") link.setAttribute("aria-current", "page");
+  else link.removeAttribute("aria-current");
+}
+
+function drawFigures(mayAnimate = false) {
+  const narrow = window.innerWidth < 600;
+  const home = document.getElementById("track");
+  if (home) {
+    drawTrack(home, { height: narrow ? 264 : Math.min(400, Math.max(280, Math.round(window.innerHeight * .34))), top: 64, animate: mayAnimate && !ui.opened });
+    ui.opened = true;
+  }
+  const rite = document.getElementById("rite-track");
+  if (rite) {
+    drawTrack(rite, { height: narrow ? 176 : 216, top: 24, animate: mayAnimate, delay: 150 });
+    ui.opened = true;
+  }
 }
 
 function start(d) {
@@ -1573,34 +2393,47 @@ function start(d) {
   state = carried ? normalize(carried) : load();
   if (!canStore()) warnNotSaved();
   else if (carried) saveNow();
+  applyLook();
   render();
 
   window.addEventListener("hashchange", () => {
     flushSave();
-    logUI.open = null;
-    logUI.editing = false;
-    shownWeek = null;
+    leaveView();
     render();
   });
+  let width = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === width) return;    // キーボードの出し入れでは描きなおさない
+    width = window.innerWidth;
+    drawFigures();
+  });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", updateThemeColor);
 
   // 閉じる・隠れる前に、待っている保存を済ませる
   window.addEventListener("pagehide", flushSave);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) flushSave();
-    else if (shownDay !== today()) render();      // 日付が変わっていたら新しい日へ
+    else if (shownDay !== today()) newDay();     // 日付が変わっていたら新しい日へ
   });
   // 開いたまま朝3時をまたいだとき。書いている途中なら切り替えない
   setInterval(() => {
     const typing = document.activeElement?.matches("textarea, input");
     const asking = document.getElementById("ask").open;
-    if (shownDay !== today() && !typing && !asking) render({ keepScroll: true });
+    if (shownDay !== today() && !typing && !asking) newDay();
   }, 30000);
   // 別のタブで書いた内容を取り込む（古い内容で上書きしないため）
   window.addEventListener("storage", (ev) => {
     if (ev.key !== STORE_KEY || !ev.newValue) return;
     state = load();
+    applyLook();
     render({ keepScroll: true });
   });
+}
+function newDay() {
+  ui.scene = null;
+  ui.stepReply = null;
+  timerReset();
+  render();
 }
 
 window.claude?.hot?.snapshot?.(() => state);

@@ -1,10 +1,10 @@
-/* 5分ログブック：電波がなくても開けるようにする。
+/* 航跡：電波がなくても開けるようにする。
    まずネットワークを試し、だめなときだけ保存しておいた版を返す。
    利用者の記録（localStorage）には触らない。 */
 "use strict";
 
 const PREFIX = "logbook-";
-const CACHE = PREFIX + "v1";
+const CACHE = PREFIX + "v2";
 const FILES = [
   "./",
   "index.html",
