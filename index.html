@@ -731,6 +731,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 .cover-chip { display: flex; align-items: flex-end; width: 64px; height: 84px; margin-bottom: 4px; }
 .cover-chip svg { width: 100%; }
 .cover-chip path { fill: none; stroke: #F2F4F3; stroke-width: 2; stroke-linecap: round; }
+.cover-chip path.sig { stroke: #F0703A; stroke-width: 2.6; }
 .promise { padding: 16px 0; border-top: 2px solid var(--rule-strong); border-bottom: 1px solid var(--rule); font-weight: 700; }
 .message { margin-top: 16px; }
 .paste { display: block; width: 100%; min-height: 128px; margin-top: 8px; padding: 12px 16px; border: 1px solid var(--ink-2); border-radius: 3px; background: var(--sheet); color: var(--ink); font-family: var(--mono); font-size: var(--t-input); line-height: 1.5; resize: vertical; }
@@ -1061,6 +1062,7 @@ function trackModel(entries, today, maxSpan = 56) {
    D-2. ノートの読み取り：送る形と、答えの読み方
    ============================================================== */
 /* 読み取りのスイッチ。false にすると、読み取りの画面も説明も出さず、写真も鍵もどこへも送らない */
+const APP_VERSION = "3.1";                       // 設定のいちばん下に出す。更新が届いたか確かめるため
 const READER_ON = true;
 /* 使う型。上から順に試す。直すときはここだけ */
 const READER_MODELS = ["gemini-flash-latest", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
@@ -3051,7 +3053,7 @@ const coverSetting = () => h("div", { class: "setting" },
   h("div", { class: "covers", role: "group", "aria-label": "表紙の色" }, COVERS.map((c) =>
     h("button", { type: "button", class: "cover-btn", id: `cover-${c}`, "aria-pressed": String(state.profile.cover === c), onclick: () => setProfile("cover", c, `cover-${c}`) },
       h("span", { class: "cover-chip", style: `background: var(--c-${c})`, "aria-hidden": "true" },
-        s("svg", { viewBox: "0 0 64 40" }, s("path", { d: "M8 30L24 24L38 15M46 15L56 8" }))),
+        s("svg", { viewBox: "0 0 64 84" }, s("path", { d: "M8 8H56V76H8Z" }), s("path", { class: "sig", d: "M20 47H38M45 47h.01" }))),
       COVER_NAMES[c]))));
 
 const cueSetting = () => h("div", { class: "setting" },
@@ -3374,6 +3376,8 @@ function viewData() {
       h("dl", { class: "reasons" }, REASONS.map(([title, text, ...sources]) => h("div", { class: "reason" },
         h("dt", null, title), h("dd", null, text), sources.map(([url, name]) => h("dd", null, h("a", { href: url }, name)))))),
       h("p", { class: "note after" }, "どれも平均するとそうなったという結果で、全員に同じ効果が出るわけではありません。")),
+
+    h("p", { class: "mono note", id: "app-version" }, `航跡 ${APP_VERSION}`),
   ];
 }
 
